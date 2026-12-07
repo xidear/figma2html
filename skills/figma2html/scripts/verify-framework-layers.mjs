@@ -265,6 +265,59 @@ if (componentLayerFiles.length === 0) {
 }
 
 checkedRules += 1;
+const declarationBlocksBySignature = new Map();
+
+function normalizeDeclarationBlock(body) {
+  return body
+    .split(';')
+    .map((declaration) => declaration.trim().replace(/\s+/g, ' '))
+    .filter(Boolean)
+    .sort()
+    .join(';');
+}
+
+for (const entry of allStyleText) {
+  const layer = layerOfStyleFileName(entry.name);
+  if (layer !== 'pages') continue;
+  const rulePattern = /\.([\w-]+)\s*\{([^}]*)\}/g;
+  let match;
+  while ((match = rulePattern.exec(entry.content)) !== null) {
+    const selectorName = match[1];
+    const signature = normalizeDeclarationBlock(match[2]);
+    if (signature.length < 12) continue;
+    const declarationCount = signature.split(';').filter(Boolean).length;
+    if (declarationCount < 2) continue;
+    if (!declarationBlocksBySignature.has(signature)) {
+      declarationBlocksBySignature.set(signature, []);
+    }
+    declarationBlocksBySignature.get(signature).push({ file: entry.name, selector: selectorName, declarationCount });
+  }
+}
+
+const duplicatedBlocks = [...declarationBlocksBySignature.entries()]
+  .filter(([, occurrences]) => {
+    if (occurrences.length < 2) return false;
+    const distinctFiles = new Set(occurrences.map((item) => item.file));
+    const distinctSelectors = new Set(occurrences.map((item) => item.selector));
+    return distinctFiles.size >= 2 || distinctSelectors.size >= 2;
+  });
+
+if (duplicatedBlocks.length > 0) {
+  findings.push({
+    rule: 'R-7.8',
+    kind: 'duplicated-style-block',
+    detail: duplicatedBlocks
+      .slice(0, 6)
+      .map(([, occurrences]) => {
+        const distinctFiles = new Set(occurrences.map((item) => item.file)).size;
+        const selectors = occurrences.map((item) => item.file + ' .' + item.selector).join(', ');
+        return '相同声明块出现 ' + occurrences.length + ' 次，跨 ' + distinctFiles + ' 个文件（' + selectors + '），应上提到 components 或 tokens 层';
+      })
+      .join('；')
+  });
+}
+
+checkedRules += 1;
 const inlineStyleBlocks = [];
 for (const [fileName, content] of htmlContents) {
   const blocks = content.match(/<style[^>]*>([\s\S]*?)<\/style>/g) || [];

@@ -1019,6 +1019,27 @@ ratio = normalize((cssAngle - startAngle) / 360)
 
 判据必须是**可机械核验的**：抽取前统计该样式块在全部页面里的出现次数，次数 ≥2 才抽。
 
+**R-7.8.1** 复用次数判据的机械口径固定如下，不许凭感觉判断：
+
+```
+统计范围：pages 层 CSS 里的每条规则
+签名算法：声明块按分号切分、去空白、排序后拼回，作为该规则的签名
+计入条件：签名长度 ≥12 字符，且声明数 ≥2
+命中条件：同一签名出现 ≥2 次（跨文件或同文件不同选择器都算）
+输出：出现次数 + 跨几个文件 + 具体选择器
+```
+
+**单属性重复不计入**：`.a { border-radius: var(--r) }` 与 `.b { border-radius: var(--r) }`
+已经用了 token 变量，共享的是变量而非结构，属于 R-7.8 的「结构不同 → tokens」情形。
+
+> 实测（正负双样本）：
+> 违规样本的 `.dup-block-one` 与 `.dup-block-two` 都是
+> `padding: 12px 16px; border-radius: 8px; background: #ffffff`（3 个属性），
+> 命中 `duplicated-style-block`，输出 `FAIL 5 / 8`。
+> 合规样本的 `.p-home-hero` 与 `.p-detail-gallery` 都只有
+> `border-radius: var(--radius-card)`（1 个属性），**不命中**，输出 `PASS 0 / 8`。
+> 单页真实稿输出 `SKIP 0 / 0`。
+
 **R-7.9** 必须抽成组件的**七类高频结构**（只要出现 ≥2 次就抽）：
 
 ```
@@ -1133,16 +1154,17 @@ pages/*.css       叶子，不被任何人引用
 
 判据：任一文件被反向依赖（`pages` 被 `components` 引用）即为分层违规，必须返工。
 
-**R-7.19** R-7.7 / R-7.9 / R-7.11 / R-7.17 必须有**机械门禁**，不许只靠人读代码检查。
-判据：`verify-framework-layers.mjs --output-dir <产出目录>` 必须能抓到以下六类问题：
+**R-7.19** R-7.7 / R-7.8 / R-7.9 / R-7.11 / R-7.17 必须有**机械门禁**，不许只靠人读代码检查。
+判据：`verify-framework-layers.mjs --output-dir <产出目录>` 必须能抓到以下七类问题：
 
 ```
 ① layer-dependency-reversed          层依赖反向（tokens/components 引用 pages）
 ② bare-class-name                    无前缀裸类名（.box / .title / .item 等）
 ③ component-named-by-page            用页面名给组件类命名（.home-header）
 ④ repeated-structure-not-extracted   重复结构未抽取（同一结构 ≥2 页但无 components 层）
-⑤ fixed-height-on-variable-container 可变容器写死高度（.list-container { height: 400px }）
-⑥ large-inline-style                 大块内联样式（>512 字节且占页面 >20%）
+⑤ duplicated-style-block             相同声明块出现 ≥2 次（R-7.8.1 口径）
+⑥ fixed-height-on-variable-container 可变容器写死高度（.list-container { height: 400px }）
+⑦ large-inline-style                 大块内联样式（>512 字节且占页面 >20%）
 ```
 
 **单页产出必须 SKIP 而非 PASS**（R-8.17）：R-7.7 的判据是「多页面产出时强制」，
@@ -2590,7 +2612,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-skill-integrity.mjs` | R-9.8.3、R-12.7、R-0.4 | `--skill <SKILL.md>` | 悬空引用 / 编号重复 / 硬编码 / 脚本缺失 / 项目专有标识符 |
 | `verify-portability.mjs` | R-0.1、R-0.2 | 无参数 | 可移植性实证（虚拟项目代入 + 标识符扫描） |
 | `verify-frozen-snapshot.mjs` | R-13.1、R-13.2 | `[<冻结目录>]` | 冻结副本完整性（逐文件 SHA256 比对） |
-| `verify-framework-layers.mjs` | R-7.7、R-7.9、R-7.11、R-7.17 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 固定高度 / 内联样式 |
+| `verify-framework-layers.mjs` | R-7.7、R-7.8、R-7.8.1、R-7.9、R-7.11、R-7.17、R-7.19 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 重复声明块 / 固定高度 / 内联样式 |
 | `verify-data-and-resources.mjs` | R-7.13、R-7.14、R-7.15、R-7.16 | `--output-dir <产出目录>` `[--delivery <交付说明.md>]` `[--verbose]` | 数据标注 / 硬编码后端值 / 前端区划与枚举 / 必填提示 / 状态覆盖 / 资源分流与画质 |
 
 十一个脚本的共同约束（R-9.8.3 / R-9.8.4）：
