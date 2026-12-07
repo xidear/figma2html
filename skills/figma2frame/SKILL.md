@@ -629,6 +629,35 @@ ratio = normalize((cssAngle - startAngle) / 360)
 > 产物因 `height=0 < 3` 判定为「太小」，输出 `visibility: hidden`。
 > 豁免后输出 `border-top: 0.5px solid rgba(238, 238, 238, 1)`，分割线恢复。
 
+**R-4.11.11** 亚像素描边（`weight < 1`）**不许直接写 `border` 或 `height`**，必须用
+`height: 1px` + `transform: scaleY(<weight>)` 的绝对定位元素实现。
+
+```
+正确：position:absolute; left:0; right:0; bottom:0; height:1px;
+      background:<color>; transform:scaleY(0.5); transform-origin:bottom;
+错误：border-bottom: 0.5px solid <color>          ← 浏览器取整成 1 CSS px
+错误：height: 0.5px; background: <color>          ← 浏览器直接丢弃，线消失
+```
+
+理由：浏览器把 `0.5px` 边框**向上取整成 1 个 CSS 像素**。在 2 倍屏下就是 2 个物理像素，
+比设计稿粗一倍。`scaleY` 走的是合成层变换，能真实落到 1 个物理像素。
+
+> 实测（headless Chrome 158，2 倍 DPR，逐像素扫描）：
+>
+> | 写法 | 实际物理像素 |
+> |---|---|
+> | `border-bottom: 0.5px` | **2** |
+> | `height: 0.5px` 绝对定位 | **0**（被丢弃） |
+> | `height: 0.5px` + `translateZ(0)` | **0**（被丢弃） |
+> | `height: 1px` + 半透明背景 | 2（颜色被冲淡） |
+> | **`height: 1px` + `scaleY(0.5)`** | **1** |
+>
+> 真实反例：`frame-226-1535` 的列表分割线肉眼「颜色重、看着粗」。
+> 逐像素测量：设计稿 `y=1405` 一个像素 `rgb(238,238,238)`，
+> 产物 `y=1404~1405` 两个像素，颜色相同。
+> `computedStyle.borderBottomWidth` 返回 `1px`，而 CSS 写的是 `0.5px`。
+> 改用 `scaleY(0.5)` 后，产物也是 `y=1405` 一个像素，与设计稿逐像素一致。
+
 ### 4.6 系统区域与安全区
 
 **R-4.12** 画板里若画了状态栏、Home Indicator、tabBar 等系统占位，**不实现它们本身**，但必须为其预留空间：
@@ -967,6 +996,27 @@ ratio = normalize((cssAngle - startAngle) / 360)
 **R-7.6** 约束表必须包含**状态维度**：默认 / 选中 / 禁用 / 空数据 / 长文案 / 加载中。设计稿只画了一种状态时，其余状态按同类元素的既有实现推定，并在交付说明里标注「该状态设计稿未提供」。
 **只按默认态写完就交付 = 未完成。**
 
+**R-7.21** 任何改动的验收必须包含**像素级回归**，判据是「与改动前逐像素一致」。
+不许只跑门禁就宣称无退化。
+
+```
+判据：改动前截图 vs 改动后截图，逐像素比对
+  width/height 必须相同
+  不同像素数必须为 0
+  最大通道差必须为 0
+```
+
+**对比前必须同时刷新两侧截图**，否则会把「旧图 vs 新图」的差异误判成改动退化。
+
+> 真实反例（一次真实的排查过程）：
+> 3 张真实稿组装成多页产出后，逐像素对比报 **4.076% / 5.351% / 4.952%** 差异，
+> 最大通道差 253。逐层排查：
+> ① 计算样式逐节点对比 —— 位置、尺寸、字号、字重、行高、颜色**全部相同**；
+> ② 文字渲染属性对比 —— `font-smoothing`、`text-rendering`、`transform`、`opacity` **全部相同**；
+> ③ 截图稳定性测试 —— 同一页面连拍 3 次字节完全相同，排除时序抖动；
+> ④ 刷新原始截图后重测 —— **0 差异**。
+> **根因：对比脚本读的是产物重渲染之前生成的旧截图。**
+
 ---
 
 ## 8. 验证门禁
@@ -1220,14 +1270,40 @@ measureContext.font = '16px "目标字体", monospace'
 
 | 情况 | 判定 | 处理 |
 |---|---|---|
-| 第一字体缺失 + 无回退栈 | `font-family-unavailable` | 缺陷，必须补通用字体栈 |
-| 第一字体缺失 + 有回退栈（≥4 层） | `font-family-missing-with-fallback` | 可移植性限制，需提供 web font 才能完全还原 |
+| 第一字体缺失 + 无通用兜底 | `font-family-unavailable` | 缺陷，必须补通用字体族 |
+| 第一字体缺失 + 有通用兜底 | `font-family-missing-with-fallback` | 可移植性限制，需提供 web font 才能完全还原 |
+
+**R-8.16.7** `font-family` 只允许**两段**：设计稿声明的字体 + **一个通用字体族**。
+禁止在回退栈里写具体字体名（如某个系统的专有中文字体、某个商业字体）。
+
+```
+正确：font-family: '<设计稿字体>', sans-serif
+正确：font-family: '<设计稿字体>', serif
+正确：font-family: '<设计稿字体>', monospace
+错误：font-family: '<设计稿字体>', -apple-system, "某中文字体", "某西文字体", Arial, sans-serif
+```
+
+理由：回退栈里每多一个具体字体名，就是把**某个平台的字体偏好**硬编码进产物。
+在别的平台它会静默命中一个设计稿从未指定的字体，比直接降级到通用族更难排查。
+
+**通用字体族的选取必须由字体名推导，不许写死**：
+
+```
+名称含 mono / code / consol / menlo / courier  → monospace
+名称含 serif / song / sung / ming / kai / times / georgia → serif
+名称含 script / hand / comic / cursive → cursive
+其余 → sans-serif
+```
 
 > 实测：825 个文字节点用了 7 种字体族，`PingFang SC` 占 778 个。
 > 在本机用 `canvas.measureText` 探测：`PingFang SC`、`DINPro`、`Songti SC`、`SimHei`
 > 的测量宽度全部等于 `monospace` 基线（64），说明**这四个字体都不存在**；
 > `Microsoft YaHei`（85.76）、`Arial`（88.9）、`Segoe UI`（78.86）存在。
 > 这不是产物缺陷，是设计稿用了 macOS 专有字体。要 100% 还原必须提供 web font。
+>
+> 改为两段式后实测：`"PingFang SC", sans-serif` 的测量宽度 181.68，
+> 与 `sans-serif` 基线 181.68 完全一致，确认**已正确降级**；
+> 且产物里不再出现任何平台专有字体名。
 
 配套脚本 `verify-color-and-typography.mjs` 已实现上述判定，输出 `PASS/FAIL n / N`。
 
