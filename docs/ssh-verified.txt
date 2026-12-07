@@ -1,0 +1,6 @@
+SSH authentication verified at 2026-12-07 21:59:06
+
+Key: C:\Users\admin\.ssh\id_ed25519_github_v2
+GitHub key id: 172392096
+Remote: git@github.com:xidear/figma2html.git
+No personal access token involved.
