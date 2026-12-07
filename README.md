@@ -5,6 +5,19 @@
 不是又一个「设计稿转代码」的模板生成器。它解决的是同一个问题的另一面：
 **生成出来的代码，怎么证明它真的和设计稿一样？**
 
+## 两个版本
+
+| Skill | 用途 | 规则 | 脚本 | 产出 |
+|---|---|---|---|---|
+| **`figma2frame`** | 转换**单个页面** | 314 条 | 15 个 | 一个画板 → 一份 HTML + 一份素材目录 |
+| **`figma2html`** | **整体转换**多个页面 | 338 条 | 20 个 | 多页 + 四层框架（tokens / base / components / pages） |
+
+**怎么选**：只转一个画板、不需要共享组件与全局 CSS → `figma2frame`。
+要把整个设计稿的几十个页面一起转、需要统一头部 / tabBar / 金刚区 / 全局样式 → `figma2html`。
+
+两个版本共享同一套还原层规则与 8 类还原门禁。`figma2html` 额外包含框架分层、
+数据与资源分流、依赖图、像素级回归 4 类规则与 2 个框架门禁。
+
 ## 核心主张
 
 > **没有门禁的「还原」只是自我感觉良好。**
@@ -63,29 +76,44 @@
 ## 目录结构
 
 ```
-skills/figma2html/
-├── SKILL.md                  规则正文（333 条，14 章）
-├── scripts/                  17 个可执行门禁与工具
-│   ├── verify-node-coverage.mjs
-│   ├── verify-layout-structure.mjs
-│   ├── verify-gradient-and-mask.mjs
-│   ├── verify-visual-render.mjs
-│   ├── verify-color-and-typography.mjs
-│   ├── verify-motion.mjs
-│   ├── verify-gradient-pixels.mjs
-│   ├── verify-motion-playback.mjs
-│   ├── verify-page-css-discipline.mjs
-│   ├── verify-skill-integrity.mjs
-│   ├── verify-portability.mjs
-│   ├── verify-frozen-snapshot.mjs
-│   ├── run-regression-matrix.mjs
-│   ├── run-cross-validation.mjs
-│   ├── generate-verify-md.mjs
-│   └── png-decoder.mjs
-└── reference/                参考实现（规则的唯一自证方式）
-    ├── render-figma-html.mjs
-    ├── download-assets.mjs
-    └── rewrite-asset-refs.mjs
+skills/
+├── figma2frame/              单页版（314 条规则，15 个脚本）
+│   ├── SKILL.md
+│   ├── USAGE.md
+│   ├── scripts/
+│   │   ├── verify-node-coverage.mjs
+│   │   ├── verify-layout-structure.mjs
+│   │   ├── verify-gradient-and-mask.mjs
+│   │   ├── verify-visual-render.mjs
+│   │   ├── verify-color-and-typography.mjs
+│   │   ├── verify-motion.mjs
+│   │   ├── verify-gradient-pixels.mjs
+│   │   ├── verify-motion-playback.mjs
+│   │   ├── verify-page-css-discipline.mjs
+│   │   ├── verify-skill-integrity.mjs
+│   │   ├── verify-portability.mjs
+│   │   ├── run-regression-matrix.mjs
+│   │   ├── run-cross-validation.mjs
+│   │   ├── generate-verify-md.mjs
+│   │   └── png-decoder.mjs
+│   └── reference/
+│       ├── render-figma-html.mjs
+│       ├── download-assets.mjs
+│       └── rewrite-asset-refs.mjs
+│
+└── figma2html/               完整版（338 条规则，20 个脚本）
+    ├── SKILL.md
+    ├── USAGE.md
+    ├── scripts/              单页版全部 15 个，另加 5 个框架层
+    │   ├── verify-framework-layers.mjs      四层分层 / 类名前缀 / 重复声明块
+    │   ├── verify-data-and-resources.mjs    数据标注 / 资源分流 / 状态覆盖
+    │   ├── generate-dependency-graph.mjs    依赖图（text / mermaid / json）
+    │   ├── verify-frozen-snapshot.mjs       冻结基线 SHA256 校验
+    │   └── （其余 15 个与单页版相同）
+    └── reference/
+        ├── render-figma-html.mjs
+        ├── download-assets.mjs
+        └── rewrite-asset-refs.mjs
 ```
 
 ## 使用方式

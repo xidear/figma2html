@@ -1,13 +1,16 @@
 ---
 name: figma2html
-description: 把 Figma 设计稿落地成代码的通用规则集。只写可推广的判据、流程与红线，不写个案，不含任何项目专有硬编码。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、验证门禁、字段与后端改动纪律、多设计稿回归。项目专有内容（端清单、构建命令、产物路径、度量方式、单位换算）一律外置到 `.figma-project.yaml`，本文件只引用变量名。适用于任意前端技术栈（uni-app / Vue / React / 原生）与任意后端。Use when implementing a Figma design as code in any repository.
+description: 把 Figma 设计稿落地成像素级还原 HTML 的完整规则集，含还原层与框架层。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、8 类还原门禁、字段与后端改动纪律、多设计稿回归、四层框架分层（tokens/base/components/pages）、数据与资源分流、依赖图、像素级回归。338 条规则全部有机械断言脚本。项目专有内容一律外置到 `.figma-project.yaml`。适用于任意前端技术栈与任意后端。Use when converting a whole Figma design set into a multi-page framework build in any repository.
 metadata:
-  version: "8"
+  version: "3"
   owner: portable
   scope: universal
 ---
 
-# figma2html · 设计稿落地规则集（通用版）
+# figma2html · 设计稿落地规则集（完整版 · 含框架分层）
+
+> 本版本用于**整体转换**：一次处理多个页面，产出四层框架（tokens / base / components / pages）。
+> 只转单个页面、不需要框架分层时，用 `figma2frame`。
 
 > **本文件只允许写三类内容：判据、流程、红线。**
 > 个案（某个节点 id 对应的具体像素、「上次改了几轮」的复盘表格）一律不进本文件，本文件也不引用任何

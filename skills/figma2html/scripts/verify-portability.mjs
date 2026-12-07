@@ -1,7 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const skillPath = 'D:\\works\\ymy\\.cursor\\skills\\figma-serenecare\\SKILL.md';
+const args = process.argv.slice(2);
+
+function argOf(name, fallback) {
+  const index = args.indexOf(name);
+  if (index === -1) return fallback;
+  return args[index + 1];
+}
+
+const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
+const skillPath = argOf('--skill', path.join(scriptDirectory, '..', 'SKILL.md'));
+
+if (!fs.existsSync(skillPath)) {
+  console.error('找不到 SKILL.md: ' + path.resolve(skillPath));
+  process.exit(1);
+}
+
 const text = fs.readFileSync(skillPath, 'utf8');
 
 console.log('=== 可移植性实证：虚构项目代入测试 ===');
