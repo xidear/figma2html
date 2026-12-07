@@ -2644,6 +2644,32 @@ send(method, params, timeoutMilliseconds)
 > 会让已冻结的 220 张样本结果变化，无法判断退化来自哪一层。
 > 正确做法是先冻结、再分层，分层只加不改。
 
+**R-13.6** 同一套规则拆成多个 skill 时，必须有一条**跨版本一致性门禁**守住漂移。
+判据：`verify-version-parity.mjs --full <完整版目录> --frame <单页版目录>` 必须抓到四类问题：
+
+```
+① fidelity-rule-missing-in-frame   单页版缺少还原层条款
+② frame-has-extra-rule             单页版多出完整版没有的条款
+③ shared-script-diverged           共享脚本内容不一致
+④ frame-has-framework-script       单页版混入了框架层脚本
+```
+
+**允许的差异必须白名单化**，不许用「大致相同」糊过去：
+
+```
+条款层：完整版独有的必须全部匹配 R-7.7~R-7.20 或 R-13.x（框架层编号）
+脚本层：只有 generate-verify-md.mjs 允许不同（门禁数量不同）
+        完整版独有的只有 5 个框架脚本
+```
+
+> 实测（三个漂移场景，全部正确抓到）：
+> ① 把单页版的一条还原层条款编号改掉 → 同时报
+> `fidelity-rule-missing-in-frame`（缺原编号）与 `frame-has-extra-rule`（多新编号）；
+> ② 给单页版的 `verify-node-coverage.mjs` 追加一行注释 → 报 `shared-script-diverged`；
+> ③ 把 `verify-framework-layers.mjs` 复制进单页版 → 报 `frame-has-framework-script`。
+> 真实两版基线输出 `PASS 0 / 7`：336 条 vs 315 条、21 条框架层独有、0 条单页版独有、
+> 15 个共享脚本中只有 `generate-verify-md.mjs` 不同。
+
 ---
 
 ## 14. 配套门禁脚本清单
@@ -2671,6 +2697,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-framework-layers.mjs` | R-7.7、R-7.8、R-7.8.1、R-7.9、R-7.11、R-7.17、R-7.19 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 重复声明块 / 固定高度 / 内联样式 |
 | `verify-data-and-resources.mjs` | R-7.13、R-7.14、R-7.15、R-7.16 | `--output-dir <产出目录>` `[--delivery <交付说明.md>]` `[--verbose]` | 数据标注 / 硬编码后端值 / 前端区划与枚举 / 必填提示 / 状态覆盖 / 资源分流与画质 |
 | `generate-dependency-graph.mjs` | R-7.18、R-7.18.1 | `--output-dir <产出目录>` `[--format text\|mermaid\|json]` | 文件清单 + 依赖图 + 反向依赖检查 + 孤立节点 |
+| `verify-version-parity.mjs` | R-13.6 | `--full <完整版目录>` `--frame <单页版目录>` | 跨版本条款漂移 / 脚本漂移 / 框架脚本泄漏 |
 
 十一个脚本的共同约束（R-9.8.3 / R-9.8.4）：
 
