@@ -1154,6 +1154,32 @@ pages/*.css       叶子，不被任何人引用
 
 判据：任一文件被反向依赖（`pages` 被 `components` 引用）即为分层违规，必须返工。
 
+**R-7.18.1** 依赖图必须能**自动生成**，不许手写。判据：
+
+```
+generate-dependency-graph.mjs --output-dir <产出目录> [--format text|mermaid|json]
+```
+
+三种格式的用途固定：
+
+```
+text     人读：按层列出每个文件的字节数、引用谁、被谁引用、是否叶子
+mermaid  贴进文档：graph TD + 节点 + 边，可直接渲染
+json     机器读：nodes[] 含 path / layer / bytes / imports / referencedBy，另有 violations[] / leaves[] / isolated[]
+```
+
+退出码：`0` = 依赖方向全部合法，`1` = 存在反向依赖。
+
+**必须同时输出「孤立节点」**：既不引用别人、也无人引用的文件，说明它没被任何页面用到，
+可能是残留或放错了层。
+
+> 实测（真实多页产出，3 页 + 4 层 CSS）：
+> `text` 格式输出 7 个节点，链路完整 `pages.html → pages.css → components.css → base.css → tokens.css`，
+> 3 个 HTML 都是叶子，依赖方向 PASS，孤立节点「无」。
+> `mermaid` 格式输出 7 个节点 + 6 条边。
+> `json` 格式输出 `nodeCount: 7`。
+> 违规样本（tokens 与 components 各引一次 pages）输出 2 条 FAIL，退出码 1。
+
 **R-7.19** R-7.7 / R-7.8 / R-7.9 / R-7.11 / R-7.17 必须有**机械门禁**，不许只靠人读代码检查。
 判据：`verify-framework-layers.mjs --output-dir <产出目录>` 必须能抓到以下七类问题：
 
@@ -2641,6 +2667,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-frozen-snapshot.mjs` | R-13.1、R-13.2 | `[<冻结目录>]` | 冻结副本完整性（逐文件 SHA256 比对） |
 | `verify-framework-layers.mjs` | R-7.7、R-7.8、R-7.8.1、R-7.9、R-7.11、R-7.17、R-7.19 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 重复声明块 / 固定高度 / 内联样式 |
 | `verify-data-and-resources.mjs` | R-7.13、R-7.14、R-7.15、R-7.16 | `--output-dir <产出目录>` `[--delivery <交付说明.md>]` `[--verbose]` | 数据标注 / 硬编码后端值 / 前端区划与枚举 / 必填提示 / 状态覆盖 / 资源分流与画质 |
+| `generate-dependency-graph.mjs` | R-7.18、R-7.18.1 | `--output-dir <产出目录>` `[--format text\|mermaid\|json]` | 文件清单 + 依赖图 + 反向依赖检查 + 孤立节点 |
 
 十一个脚本的共同约束（R-9.8.3 / R-9.8.4）：
 
