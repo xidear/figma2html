@@ -1155,6 +1155,39 @@ pages/*.css       叶子，不被任何人引用
 > 输出 `PASS 0 / 7`，退出码 0。
 > 单页真实稿（`frame-226-1535`）输出 `SKIP 0 / 0`，退出码 2。
 
+**R-7.20** R-7.13 / R-7.14 / R-7.15 / R-7.16 必须有**机械门禁**。
+判据：`verify-data-and-resources.mjs --output-dir <产出目录>` 必须能抓到以下八类问题：
+
+```
+① no-data-annotation              已声明接入数据但无 data-field 标注
+② hardcoded-backend-data          已标注但仍有硬编码区划 / 距离 / 分页
+③ frontend-region-data            前端内置行政区划数组
+④ enum-values-in-frontend         前端比较 ≥3 个枚举字面量
+⑤ missing-required-hint           有输入控件但无必填标记或无 form 容器
+⑥ missing-state-registration      有交互元素但缺错误态 / 加载态 / 空态
+⑦ missing-design-gap-section      交付说明缺「设计疏漏清单」一节
+⑧ remote-image-without-lazy       远程图片无 loading="lazy"
+⑨ low-resolution-raster           大尺寸位图文件过小（字节/像素 < 0.02）
+```
+
+**未声明接入数据的页面，数据类判据必须 SKIP 而非 PASS**（R-8.17）。
+判据：全文既无 `data-field` / `data-placeholder`，也无 `fetch(` / `axios.` / `request(` / `$api.`。
+
+理由：静态还原稿里的「5.5km」「河南省」是**设计稿示例值**，
+与「实现时把后端数据写死」是两件事。不区分就报 FAIL，等于把设计稿的文案当成代码缺陷。
+
+> 实测（正负双样本 + 真实稿批量）：
+> 违规样本命中 **8 类**：硬编码距离与分页、前端区划数组、4 个枚举字面量、
+> 必填提示缺失、错误态与加载态缺失、交付说明缺疏漏节、远程图无 lazy、
+> 1×1 像素 PNG 放大到 750×400，输出 `FAIL 8 / 7`，退出码 1。
+> 真实稿 **30 张全部 PASS，0 误报**。
+> 含硬编码示例值但未声明接入数据的真实稿输出 `SKIP 0 / 0`，退出码 2。
+>
+> 开发中修掉三个脚本缺陷：
+> ① Map 解构写成 `{ name, content }`，实际应是 `[name, content]`，导致两项检测恒为空；
+> ② 枚举正则把字段名和值都放在一个捕获组，字段名取到的是整段匹配；
+> ③ 低分辨率判定只看文件绝对大小，18×18 小图标被误报，改为「字节数 / 渲染面积 < 0.02」。
+
 ---
 
 ## 8. 验证门禁
@@ -2558,6 +2591,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-portability.mjs` | R-0.1、R-0.2 | 无参数 | 可移植性实证（虚拟项目代入 + 标识符扫描） |
 | `verify-frozen-snapshot.mjs` | R-13.1、R-13.2 | `[<冻结目录>]` | 冻结副本完整性（逐文件 SHA256 比对） |
 | `verify-framework-layers.mjs` | R-7.7、R-7.9、R-7.11、R-7.17 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 固定高度 / 内联样式 |
+| `verify-data-and-resources.mjs` | R-7.13、R-7.14、R-7.15、R-7.16 | `--output-dir <产出目录>` `[--delivery <交付说明.md>]` `[--verbose]` | 数据标注 / 硬编码后端值 / 前端区划与枚举 / 必填提示 / 状态覆盖 / 资源分流与画质 |
 
 十一个脚本的共同约束（R-9.8.3 / R-9.8.4）：
 
