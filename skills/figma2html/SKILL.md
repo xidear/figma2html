@@ -1,8 +1,8 @@
 ---
 name: figma2html
-description: 把 Figma 设计稿落地成像素级还原代码的通用规则集。只写可推广的判据、流程与红线，不写个案，不含任何项目专有硬编码。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、8 类机械可核验的验证门禁、字段与后端改动纪律、多设计稿回归、框架级分层。项目专有内容（端清单、构建命令、产物路径、度量方式、单位换算）一律外置到 `.figma-project.yaml`，本文件只引用变量名。适用于任意前端技术栈（uni-app / Vue / React / 原生）与任意后端。Use when implementing a Figma design as code in any repository.
+description: 把 Figma 设计稿落地成代码的通用规则集。只写可推广的判据、流程与红线，不写个案，不含任何项目专有硬编码。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、验证门禁、字段与后端改动纪律、多设计稿回归。项目专有内容（端清单、构建命令、产物路径、度量方式、单位换算）一律外置到 `.figma-project.yaml`，本文件只引用变量名。适用于任意前端技术栈（uni-app / Vue / React / 原生）与任意后端。Use when implementing a Figma design as code in any repository.
 metadata:
-  version: "2"
+  version: "8"
   owner: portable
   scope: universal
 ---
@@ -1132,6 +1132,28 @@ pages/*.css       叶子，不被任何人引用
 ```
 
 判据：任一文件被反向依赖（`pages` 被 `components` 引用）即为分层违规，必须返工。
+
+**R-7.19** R-7.7 / R-7.9 / R-7.11 / R-7.17 必须有**机械门禁**，不许只靠人读代码检查。
+判据：`verify-framework-layers.mjs --output-dir <产出目录>` 必须能抓到以下六类问题：
+
+```
+① layer-dependency-reversed          层依赖反向（tokens/components 引用 pages）
+② bare-class-name                    无前缀裸类名（.box / .title / .item 等）
+③ component-named-by-page            用页面名给组件类命名（.home-header）
+④ repeated-structure-not-extracted   重复结构未抽取（同一结构 ≥2 页但无 components 层）
+⑤ fixed-height-on-variable-container 可变容器写死高度（.list-container { height: 400px }）
+⑥ large-inline-style                 大块内联样式（>512 字节且占页面 >20%）
+```
+
+**单页产出必须 SKIP 而非 PASS**（R-8.17）：R-7.7 的判据是「多页面产出时强制」，
+单页没有分层可比，报 PASS 等于用「没检查」冒充「检查通过」。
+
+> 实测（正负双样本）：
+> 违规样本（2 页 + 4 个 CSS）命中 4 类：层依赖反向 2 处、裸类名 2 个、
+> 页面名组件类 1 个、可变容器写死高度 2 处，输出 `FAIL 4 / 7`，退出码 1。
+> 合规样本（2 页 + 4 层 CSS + `.g-` / `.c-` / `.p-` 前缀 + `data-field` 标注）
+> 输出 `PASS 0 / 7`，退出码 0。
+> 单页真实稿（`frame-226-1535`）输出 `SKIP 0 / 0`，退出码 2。
 
 ---
 
@@ -2535,6 +2557,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-skill-integrity.mjs` | R-9.8.3、R-12.7、R-0.4 | `--skill <SKILL.md>` | 悬空引用 / 编号重复 / 硬编码 / 脚本缺失 / 项目专有标识符 |
 | `verify-portability.mjs` | R-0.1、R-0.2 | 无参数 | 可移植性实证（虚拟项目代入 + 标识符扫描） |
 | `verify-frozen-snapshot.mjs` | R-13.1、R-13.2 | `[<冻结目录>]` | 冻结副本完整性（逐文件 SHA256 比对） |
+| `verify-framework-layers.mjs` | R-7.7、R-7.9、R-7.11、R-7.17 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 固定高度 / 内联样式 |
 
 十一个脚本的共同约束（R-9.8.3 / R-9.8.4）：
 
