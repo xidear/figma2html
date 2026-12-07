@@ -1,0 +1,160 @@
+# Figma2HTML
+
+把 Figma 设计稿落地成**像素级还原**的 HTML/CSS 的通用规则集与可执行门禁。
+
+不是又一个「设计稿转代码」的模板生成器。它解决的是同一个问题的另一面：
+**生成出来的代码，怎么证明它真的和设计稿一样？**
+
+## 核心主张
+
+> **没有门禁的「还原」只是自我感觉良好。**
+
+本规则集把「还原」拆成 8 类**机械可核验**的断言，每一类都有配套脚本，
+能对任意设计稿跑出 `PASS / FAIL / SKIP` 与具体失败项。
+
+| 门禁 | 条款 | 检查内容 |
+|---|---|---|
+| 元素覆盖 | R-8.12 | 设计稿每个可见节点在产物里都有对应元素 |
+| 布局结构 | R-8.13 | flex 方向、内边距、间距、绝对定位与设计一致 |
+| 渐变蒙版 | R-8.11 | 渐变三段法、色标位置、蒙版类型与方向 |
+| 视觉渲染 | R-8.14 | 破图、溢出、同级重叠、文字裁切 |
+| 颜色字体 | R-8.16 | 纯色/文字色 RGB 距离、字号、字重、行高、字体可用性 |
+| 动效声明 | R-6.9 | 时长区间、缓动曲线、动效两栏表 |
+| 渐变像素 | R-8.18 | 截图逐像素采样，比对渐变实际渲染色 |
+| 动效播放 | R-8.19 | 零时长、linear 缓动、动布局属性、无限循环、无视觉变化 |
+
+## 实测基线
+
+```text
+样本：220 张真实设计稿 + 6 张合成稿
+判定：220 × 8 门禁 = 1760 次
+结果：1759 PASS，1 FAIL（Figma API 限制），0 ERR
+```
+
+唯一的 FAIL 是 Figma 服务端对某区域返回 `images[id] = null`，
+导致 9 个矢量节点无法导出图片。这是服务端限制，不是规则或代码缺陷。
+
+## 关键发现
+
+本规则集里每一条「真实反例」都来自实际踩过的坑。举几个：
+
+**蒙版方向反了**：CSS `linear-gradient` 的 0% 在渐变线**反向端**。
+从 Figma handle 算出的角度必须 `+ 180`，否则遮罩整体反向。
+实测：仙鹤图被遮没、标题反被树影压住。
+
+**亚像素描边被取整**：CSS 写 `border-bottom: 0.5px`，
+浏览器 `computedStyle.borderBottomWidth` 返回 `1px`，2 倍屏下就是 2 个物理像素。
+唯一可行写法是 `height: 1px` + `transform: scaleY(0.5)`。
+逐像素实测：
+
+| 写法 | 实际物理像素 |
+|---|---|
+| `border-bottom: 0.5px` | 2 |
+| `height: 0.5px` 绝对定位 | 0（被丢弃） |
+| `height: 1px` + `scaleY(0.5)` | **1** |
+
+**布尔运算被当普通矩形**：`BOOLEAN_OPERATION` 的子节点是运算操作数，
+不是独立可见元素。整节点必须导出为图片，否则图标渲染成纯黑方块。
+
+**字体回退栈是硬编码**：`font-family: '设计稿字体', -apple-system, "某中文字体", Arial, sans-serif`
+把某个平台的字体偏好写进了产物。
+正确写法只有两段：`'设计稿字体', sans-serif`，通用族由字体名推导。
+
+## 目录结构
+
+```
+skills/figma2html/
+├── SKILL.md                  规则正文（333 条，14 章）
+├── scripts/                  17 个可执行门禁与工具
+│   ├── verify-node-coverage.mjs
+│   ├── verify-layout-structure.mjs
+│   ├── verify-gradient-and-mask.mjs
+│   ├── verify-visual-render.mjs
+│   ├── verify-color-and-typography.mjs
+│   ├── verify-motion.mjs
+│   ├── verify-gradient-pixels.mjs
+│   ├── verify-motion-playback.mjs
+│   ├── verify-page-css-discipline.mjs
+│   ├── verify-skill-integrity.mjs
+│   ├── verify-portability.mjs
+│   ├── verify-frozen-snapshot.mjs
+│   ├── run-regression-matrix.mjs
+│   ├── run-cross-validation.mjs
+│   ├── generate-verify-md.mjs
+│   └── png-decoder.mjs
+└── reference/                参考实现（规则的唯一自证方式）
+    ├── render-figma-html.mjs
+    ├── download-assets.mjs
+    └── rewrite-asset-refs.mjs
+```
+
+## 使用方式
+
+### 1. 作为 AI 编码助手的规则集
+
+把 `skills/figma2html/` 放进你的 skill 目录（Cursor / Claude Code / DSH 等），
+在项目根目录建 `.figma-project.yaml` 填入 7 个变量：
+
+```yaml
+name: <项目名>
+figma_file_key: <Figma 文件 key>
+<端名>.path: <端目录>
+<端名>.runtime: <mp-weixin | h5 | ...>
+<端名>.build_command: <构建命令>
+<端名>.artifact_path: <产物路径>
+<端名>.viewer: <预览工具>
+<端名>.measure: <度量方式>
+<端名>.style_convention: <风格约定>
+<端名>.unit_formula: <单位换算>
+```
+
+规则正文不含任何项目专有值，换项目只需换这个文件。
+
+### 2. 作为门禁直接跑
+
+```bash
+node scripts/verify-node-coverage.mjs --design node.json --html index.html
+node scripts/verify-visual-render.mjs --design node.json --html index.html --cdp http://127.0.0.1:9222
+node scripts/verify-color-and-typography.mjs --design node.json --html index.html --cdp http://127.0.0.1:9222
+```
+
+退出码：`0` = PASS，`1` = FAIL，`2` = SKIP（门禁未执行任何比对，不算通过）。
+
+### 3. 自检
+
+```bash
+node scripts/verify-skill-integrity.mjs --skill SKILL.md
+node scripts/verify-portability.mjs
+```
+
+`verify-portability.mjs` 会做一次虚拟项目代入测试：
+把规则集原样用于一个虚构项目，扫描是否出现任何项目专有标识符。
+
+## 框架级分层
+
+多页面产出时，规则要求按四层组织，不许各页各自建组件：
+
+```
+① tokens     设计变量：颜色、字号、字重、行高、圆角、间距、阴影、时长
+② base       全局重置、盒模型、字体栈、滚动条、安全区变量
+③ components 可复用组件：头部、tabBar、列表项、轮播、金刚区、弹窗、空态
+④ pages      单页专有：仅属于该页的布局与样式
+```
+
+判据是**可机械核验的**：抽取前统计该样式块在全部页面里的出现次数，次数 ≥2 才抽。
+
+命名前缀固定：`.g-` 全局、`.c-` 组件、`.p-<页面名>-` 单页。
+禁止无前缀裸类名，禁止用页面名给组件类命名（`.home-header` 说明头部被复制了，而不是被复用）。
+
+## 设计哲学
+
+1. **规则必须可机械核验**。写「要注意对齐」没用，写「溢出检测：子元素包围盒超出父容器且父级非 clipsContent」才有用。
+2. **SKIP 不算通过**。门禁没执行任何比对时报 SKIP 并退出码 2，不许报 PASS。
+3. **不许为了让数字好看而放宽判据**。曾经为了让渐变像素门禁 PASS 数变多而放宽跳过条件，
+   结果只增加了误判风险，没有任何真实覆盖。
+4. **改能力之前先冻结能力**。冻结不是备份，是带 SHA256 清单的基线。
+5. **前档回归数必须不变**。加框架分层后，220 张样本的 8 门禁结果必须与冻结时一致。
+
+## 许可
+
+MIT
