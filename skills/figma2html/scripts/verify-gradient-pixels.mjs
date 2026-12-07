@@ -316,6 +316,42 @@ const gridSize = Math.max(2, Math.round(Math.sqrt(sampleCount)));
 const samplePlan = [];
 let imageBackdropCount = 0;
 let gradientAncestorCount = 0;
+let maskedOutPointCount = 0;
+
+function maskRangeOf(node, entry) {
+  if (!entry || !Array.isArray(entry.ancestors)) return null;
+  const parent = entry.ancestors[entry.ancestors.length - 1];
+  if (!parent || !Array.isArray(parent.children)) return null;
+  const maskNode = parent.children.find((child) => child && child.isMask === true);
+  if (!maskNode) return null;
+  const maskBox = maskNode.absoluteBoundingBox || {};
+  if ((maskBox.width || 0) < 1 || (maskBox.height || 0) < 1) return null;
+  return { box: maskBox, type: maskNode.type };
+}
+
+function isInsideMaskRange(maskRange, node, ratioX, ratioY) {
+  const maskBox = maskRange.box;
+  const nodeBox = node.absoluteBoundingBox || {};
+  const nodeWidth = nodeBox.width || 0;
+  const nodeHeight = nodeBox.height || 0;
+  if (nodeWidth < 1 || nodeHeight < 1) return true;
+  const pointX = (nodeBox.x || 0) + ratioX * nodeWidth;
+  const pointY = (nodeBox.y || 0) + ratioY * nodeHeight;
+  const tolerance = 0.5;
+  if (maskRange.type === 'ELLIPSE') {
+    const centerX = (maskBox.x || 0) + (maskBox.width || 0) / 2;
+    const centerY = (maskBox.y || 0) + (maskBox.height || 0) / 2;
+    const radiusX = (maskBox.width || 0) / 2;
+    const radiusY = (maskBox.height || 0) / 2;
+    const normalizedX = (pointX - centerX) / radiusX;
+    const normalizedY = (pointY - centerY) / radiusY;
+    return normalizedX * normalizedX + normalizedY * normalizedY <= 1;
+  }
+  return pointX >= (maskBox.x || 0) - tolerance
+    && pointX <= (maskBox.x || 0) + (maskBox.width || 0) + tolerance
+    && pointY >= (maskBox.y || 0) - tolerance
+    && pointY <= (maskBox.y || 0) + (maskBox.height || 0) + tolerance;
+}
 for (const target of gradientTargets) {
   const backdrop = findBackdropColor(target.entry);
   if (backdrop.hasImage || hasImageSiblingUnderneath(target.entry)) {
@@ -331,14 +367,20 @@ for (const target of gradientTargets) {
   const effectiveOpacity = nodeOpacity * fillOpacity;
 
   const edgeInset = 0.06;
+  const maskRange = maskRangeOf(target.node, target.entry);
 
   const points = [];
+  let maskedOutCount = 0;
   for (let row = 0; row < gridSize; row += 1) {
     for (let column = 0; column < gridSize; column += 1) {
       const rawRatioX = gridSize === 1 ? 0.5 : column / (gridSize - 1);
       const rawRatioY = gridSize === 1 ? 0.5 : row / (gridSize - 1);
       const ratioX = edgeInset + rawRatioX * (1 - 2 * edgeInset);
       const ratioY = edgeInset + rawRatioY * (1 - 2 * edgeInset);
+      if (maskRange && !isInsideMaskRange(maskRange, target.node, ratioX, ratioY)) {
+        maskedOutCount += 1;
+        continue;
+      }
       const raw = expectedColorAt(target.fill, target.width, target.height, ratioX, ratioY);
       if (!raw) continue;
       const withOpacity = { r: raw.r, g: raw.g, b: raw.b, a: raw.a * effectiveOpacity };
@@ -346,6 +388,7 @@ for (const target of gradientTargets) {
       points.push({ ratioX, ratioY, expected, backdrop });
     }
   }
+  if (maskedOutCount > 0) maskedOutPointCount += maskedOutCount;
   samplePlan.push({ id: target.node.id, width: target.width, height: target.height, points });
 }
 
