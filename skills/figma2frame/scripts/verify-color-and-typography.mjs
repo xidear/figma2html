@@ -420,23 +420,25 @@ async function main() {
 
     const fontAvailability = payload.fontAvailability || {};
     const missingFonts = Object.keys(fontAvailability).filter((family) => fontAvailability[family] === false);
+    const genericFamilies = ['sans-serif', 'serif', 'monospace', 'cursive', 'fantasy', 'system-ui'];
     for (const family of missingFonts) {
-      const affectedTextIds = payload.textResults
-        .filter((item) => item.fontFamily && item.fontFamily.indexOf(family) >= 0)
-        .map((item) => item.id);
+      const affectedResults = payload.textResults
+        .filter((item) => item.fontFamily && item.fontFamily.indexOf(family) >= 0);
+      const affectedTextIds = affectedResults.map((item) => item.id);
 
-      const hasFallbackStack = payload.textResults
-        .filter((item) => item.fontFamily && item.fontFamily.indexOf(family) >= 0)
-        .some((item) => (item.fontFamily.split(',').length >= 4));
+      const hasGenericFallback = affectedResults.some((item) => {
+        const parts = item.fontFamily.split(',').map((part) => part.trim().replace(/^["']|["']$/g, '').toLowerCase());
+        return parts.some((part) => genericFamilies.indexOf(part) >= 0);
+      });
 
       findings.push({
-        kind: hasFallbackStack ? 'font-family-missing-with-fallback' : 'font-family-unavailable',
+        kind: hasGenericFallback ? 'font-family-missing-with-fallback' : 'font-family-unavailable',
         id: affectedTextIds.slice(0, 5).join(', ') + (affectedTextIds.length > 5 ? ' 等' + affectedTextIds.length + '个' : ''),
         detail:
           '字体族 "' + family + '" 在本机不存在，影响 ' + affectedTextIds.length + ' 个文字节点。' +
-          (hasFallbackStack
-            ? '已有回退栈（≥4 层），但设计稿原字体仍需提供 web font 才能完全还原'
-            : '缺少回退栈，必须补通用字体栈')
+          (hasGenericFallback
+            ? '已降级到通用字体族，但设计稿原字体仍需提供 web font 才能完全还原'
+            : '缺少通用字体族兜底，必须补 sans-serif / serif / monospace 之一')
       });
     }
 
