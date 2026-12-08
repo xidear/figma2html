@@ -2355,6 +2355,35 @@ send(method, params, timeoutMilliseconds)
 
 以下脚本是 R-8 各节的机械实现。**规则写了但脚本没写 = 该条无门禁**（R-8.6）。
 
+**R-13.7** 本规则集的全部脚本**只允许读取 Figma，禁止任何写操作**。
+判据：`verify-figma-readonly.mjs --skill-dir <skill 目录>` 必须 PASS。
+
+```
+允许：GET /v1/files/{key}/nodes          读节点 JSON
+允许：GET /v1/images/{key}               取导出图片 URL
+允许：GET /v1/files/{key}/images         取 imageRef 原图 URL
+允许：GET <S3 预签名 URL>                 下载图片字节
+允许：POST /v1/oauth/mcp/register        OAuth 客户端注册（不碰文件内容）
+
+禁止：任何 method 为 POST / PUT / PATCH / DELETE 且目标是 api.figma.com 文件或节点接口的调用
+禁止：use_figma 及任何 Figma 插件执行接口
+禁止：申请 files:write 或等效写权限的 scope
+```
+
+**理由**：token 是真人设计师账号的凭据（`figd_` 或 OAuth），
+用它写进去的任何改动都会记在**设计师名下**，无法从版本作者字段区分。
+一旦发生误写，责任归属查不清。
+
+> 真实事故背景：设计稿出现 5 次未经确认的修改，版本作者显示为设计师账号，
+> 而该账号正是 skill 使用的 token 所属账号。代码审计结论是「无写路径」，
+> 但版本作者字段无法作为自证材料。此后以本条硬规则 + 门禁代替人工审查。
+>
+> 审计实测（四个 skill 目录，共 83 个文件）：
+> 全部 PASS，Figma 主机引用只有 1 处（`download-assets.mjs` 的 `requestWithRetry`），
+> 该方法只透传 `options`，两处调用都不传 `method`，`fetch` 默认 GET。
+> 门禁对三个场景验证：写文件节点接口 → `FAIL`；OAuth 注册 → 放行；
+> 纯 GET 读取 → 放行。
+
 | 脚本 | 覆盖条款 | 输入 | 输出 |
 |---|---|---|---|
 | `verify-node-coverage.mjs` | R-8.12、R-8.12.1～3、R-4.7、R-11.5 | `--design <节点JSON>` `--html <产物HTML>` `[--verbose]` | `FAIL n / N` + 分级缺失清单 |
@@ -2372,6 +2401,7 @@ send(method, params, timeoutMilliseconds)
 | `generate-verify-md.mjs` | R-12.8、R-12.8.1～18 | `--design <节点JSON>` `--html <产物HTML>` `[--output verify.md]` `[--project-config <yaml>]` `[--profiles <画像目录>]` `[--decisions <decisions.md>]` `[--cdp <CDP_ENDPOINT>]` `[--task <名称>]` | verify.md 七节骨架 + 8 个门禁结果 + 画板判定自动推导 |
 | `verify-skill-integrity.mjs` | R-9.8.3、R-12.7、R-0.4 | `--skill <SKILL.md>` | 悬空引用 / 编号重复 / 硬编码 / 脚本缺失 / 项目专有标识符 |
 | `verify-portability.mjs` | R-0.1、R-0.2 | 无参数 | 可移植性实证（虚拟项目代入 + 标识符扫描） |
+| `verify-figma-readonly.mjs` | R-13.7 | `[--skill-dir <目录>]` | Figma 只读审计（禁止 POST/PUT/PATCH/DELETE 写设计内容） |
 
 十一个脚本的共同约束（R-9.8.3 / R-9.8.4）：
 
