@@ -75,7 +75,7 @@ $env:FIGMA_TOKEN = 'figd_xxx'
   --headless=new --disable-gpu about:blank
 ```
 
-## 四、8 类还原门禁
+## 四、9 类门禁
 
 ```powershell
 # ① 元素覆盖：设计稿每个可见节点都有对应元素
@@ -101,12 +101,15 @@ verify-gradient-pixels.mjs --design node.json --html index.html --cdp http://127
 
 # ⑧ 动效播放：零时长、linear、动布局属性、无限循环、无视觉变化
 verify-motion-playback.mjs --design node.json --html index.html --cdp http://127.0.0.1:9222
+
+# ⑨ 素材引用：每条 src / href 是否解析到真实文件
+verify-asset-references.mjs --output-dir <产出目录>
 ```
 
 ## 五、工具脚本
 
 ```powershell
-# 一次生成 verify.md（8 个门禁全跑）
+# 一次生成 verify.md（9 个门禁全跑）
 generate-verify-md.mjs --design node.json --html index.html --output verify.md --cdp http://127.0.0.1:9222
 
 # CSS 纪律：内联样式、!important、深层嵌套
@@ -118,12 +121,42 @@ verify-skill-integrity.mjs --skill SKILL.md
 # 可移植性实证：虚拟项目代入 + 标识符扫描
 verify-portability.mjs [--skill SKILL.md]
 
+# Figma 只读审计：扫描任何写设计内容的 POST/PUT/PATCH/DELETE
+verify-figma-readonly.mjs --skill-dir <skill 目录>
+
 # 回归矩阵：多张样本的特征覆盖统计
 run-regression-matrix.mjs --samples <样本目录>
 
 # 交叉验证：多张样本 × 多个门禁
 run-cross-validation.mjs --samples <样本目录> --outputs <产物目录>
 ```
+
+## 五·一、已知限制登记
+
+产出目录可放 `known-limitations.json`，把已确认的外部限制与真实退化分开：
+
+```json
+[
+ {
+  "scope": "产出目录名",
+  "kind": "figma-server-null-image",
+  "targets": ["assets/xxx.png"],
+  "evidence": "GET /v1/images/...&format=png 与 format=svg 均返回 null",
+  "verifiedAt": "2026-12-08",
+  "action": "记录为服务端限制，不计入退化"
+ }
+]
+```
+
+`verify-asset-references.mjs` 会把它分两类计数：
+
+```text
+已登记限制 → 不计入 FAIL，输出里单列
+未登记缺失 → 计入 FAIL，必须修复
+```
+
+**登记不许掩盖代码缺陷**。判定方法：把该节点单独调一次 API，
+返回 `null` 才算外部限制；返回正常 URL 说明是代码没取到，必须修代码。
 
 ## 六、退出码
 
@@ -172,11 +205,12 @@ $env:FIGMA_TOKEN = 'figd_xxx'
 ## 八、当前版本
 
 ```text
-规则:     318 条
-脚本:     16 个（8 门禁 + 8 工具）
-门禁:     8 类还原门禁
-自检:     PASS 0 / 334
-实测基线: 286 张真实稿 × 8 门禁 = 2288 次判定，覆盖 199 个画板名称（100%）
+规则:     321 条
+脚本:     17 个（9 门禁 + 8 工具）
+门禁:     9 类
+自检:     PASS 0 / 340
+实测基线: 286 张真实稿，覆盖 199 个画板名称（100%）
+素材引用: 286 PASS / 0 FAIL
 ```
 
 ## 九、与全站版的区别
@@ -184,13 +218,14 @@ $env:FIGMA_TOKEN = 'figd_xxx'
 | 项 | figma2page（单页面） | figma2sites（全站） |
 |---|---|---|
 | 别名 | `figma2frame` | `figma2html` |
-| 规则 | 318 条 | 340 条 |
-| 脚本 | 16 个 | 21 个 |
-| 还原门禁 | 8 类 | 8 类（相同） |
-| 框架门禁 | 无 | 2 类 |
+| 规则 | 321 条 | 343 条 |
+| 脚本 | 17 个 | 22 个 |
+| 门禁 | 9 类 | 11 类 |
+| 框架门禁 | 无 | 2 类（框架分层、数据资源） |
 | 四层分层 | 无 | tokens / base / components / pages |
 | 数据与资源分流 | 无 | 有 |
 | 依赖图 | 无 | 有 |
+| 跨版本一致性门禁 | 无（由全站版执行） | 有 |
 | 产出 | 一份 HTML + 一份素材 | 多页 + 四层框架 |
 
 **选型**：一个画板 → `figma2page`。一批画板、需要共享组件 → `figma2sites`。
