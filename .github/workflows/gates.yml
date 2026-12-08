@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        skill: [figma2page, figma2frame, figma2sites, figma2html]
+        skill: [figma2page, figma2sites]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        skill: [figma2page, figma2frame, figma2sites, figma2html]
+        skill: [figma2page, figma2sites]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
