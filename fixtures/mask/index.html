@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蒙版样本</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #ffffff; }
+</style>
+</head>
+<body>
+<div data-id="mask:root" style="position: relative; width: 240px; height: 240px; overflow: hidden">
+<div data-id="mask:group" style="position: absolute; left: 20px; top: 20px; width: 200px; height: 200px">
+<div data-id="mask:shape" style="position: absolute; left: 20px; top: 20px; width: 160px; height: 160px; border-radius: 50%; visibility: hidden"></div>
+<div data-id="mask:content" style="position: absolute; left: 0px; top: 0px; width: 200px; height: 200px; background: linear-gradient(90deg, rgba(31, 124, 109, 1) 0%, rgba(217, 241, 235, 1) 100%); -webkit-mask-image: radial-gradient(circle 80px at 100px 100px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%); mask-image: radial-gradient(circle 80px at 100px 100px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat"></div>
+</div>
+</div>
+</body>
+</html>
