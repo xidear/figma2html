@@ -91,7 +91,8 @@ const gates = [
   { name: '渐变像素', script: 'verify-gradient-pixels.mjs', clause: 'R-8.18', needsCdp: true },
   { name: '动效播放', script: 'verify-motion-playback.mjs', clause: 'R-8.19', needsCdp: true },
   { name: '框架分层', script: 'verify-framework-layers.mjs', clause: 'R-7.19', needsOutputDir: true },
-  { name: '数据资源', script: 'verify-data-and-resources.mjs', clause: 'R-7.20', needsOutputDir: true }
+  { name: '数据资源', script: 'verify-data-and-resources.mjs', clause: 'R-7.20', needsOutputDir: true },
+  { name: '素材引用', script: 'verify-asset-references.mjs', clause: 'R-8.14.7', needsOutputDir: true }
 ];
 
 function runGate(gate) {

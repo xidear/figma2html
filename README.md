@@ -229,12 +229,29 @@ node scripts/verify-portability.mjs
 
 **1. Figma 服务端导出限制**
 
-个别区域的矢量节点，Figma API 返回 `{"err": null, "images": {"<id>": null}}`，HTTP 状态是 200。
-实测 `frame-2519-10598` 的 9 个节点（`2519:10969` 及其父级 `2519:10968`、
-`2519:11079`、`2519:11080`、`2519:11077`）全部取不到图片。
-最后一个可导出节点是 `2519:11052`。
+个别区域的节点，Figma API 返回 `{"err": null, "images": {"<id>": null}}`，HTTP 状态是 200。
+
+实测 `frame-2519-10598` 的 **2 个节点**取不到图片：
+
+```text
+2519:11028  BOOLEAN_OPERATION "Union"  5x10
+2519:11034  BOOLEAN_OPERATION "Union"  5x10
+```
+
+两种格式都试过，全部返回 `null`：
+
+```text
+GET /v1/images/{key}?ids=2519:11028,2519:11034&format=png   → null / null
+GET /v1/images/{key}?ids=2519:11028,2519:11034&format=svg   → null / null
+```
+
+其 4 个祖先节点也全部为 `null`：`2519:11027`、`2519:11033`、`2519:11026`、`2519:11032`。
 
 这是服务端区域限制，与代码无关。门禁如实报 FAIL，不掩盖。
+
+> 该样本曾报 9 处破图。其中 **7 处是代码缺陷**，已由 R-8.14.7 修复：
+> 素材目录跨运行复用，旧批次下载的 `.svg` 不在当次 `rewrite-map.json` 里，
+> HTML 引用停在从未下载过的 `.png`。修正后破图从 9 降到 2。
 
 **2. 字体缺失**
 

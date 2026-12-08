@@ -89,7 +89,8 @@ const gates = [
   { name: '颜色字体', script: 'verify-color-and-typography.mjs', clause: 'R-8.16', needsCdp: true },
   { name: '动效声明', script: 'verify-motion.mjs', clause: 'R-6.9', needsDecisions: true },
   { name: '渐变像素', script: 'verify-gradient-pixels.mjs', clause: 'R-8.18', needsCdp: true },
-  { name: '动效播放', script: 'verify-motion-playback.mjs', clause: 'R-8.19', needsCdp: true }
+  { name: '动效播放', script: 'verify-motion-playback.mjs', clause: 'R-8.19', needsCdp: true },
+  { name: '素材引用', script: 'verify-asset-references.mjs', clause: 'R-8.14.7', needsOutputDir: true }
 ];
 
 function runGate(gate) {
@@ -98,7 +99,9 @@ function runGate(gate) {
     return { status: 'MISSING', line: '脚本不存在: ' + gate.script, raw: '' };
   }
 
-  const gateArgs = [gatePath, '--design', designPath, '--html', htmlPath];
+  const gateArgs = gate.needsOutputDir
+    ? [gatePath, '--output-dir', path.dirname(path.resolve(htmlPath))]
+    : [gatePath, '--design', designPath, '--html', htmlPath];
   if (gate.needsCdp) {
     if (!cdpEndpoint) {
       return { status: 'SKIPPED', line: '未提供 CDP 端点，跳过', raw: '' };

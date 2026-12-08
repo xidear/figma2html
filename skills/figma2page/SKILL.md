@@ -2422,6 +2422,7 @@ send(method, params, timeoutMilliseconds)
 | `run-cross-validation.mjs` | R-9.8、R-9.8.2 | `--samples <样本目录>` `--outputs <产物目录>` `[--scripts <脚本目录>]` | 多稿交叉验证矩阵 + 门禁稳定性判定 |
 | `verify-page-css-discipline.mjs` | R-14.4、R-14.5 | `--src <页面源码目录>` | 页面级圆角 / 全局背景 / `!important` 视觉属性 |
 | `verify-visual-render.mjs` | R-8.14、R-8.14.1～5 | `--design <节点JSON>` `--html <产物HTML>` `[--cdp <CDP_ENDPOINT>]` | 根尺寸 / 破图 / 溢出 / 同级重叠 |
+| `verify-asset-references.mjs` | R-8.14.7 | `--output-dir <产出目录>` `[--verbose]` | 本地引用完整性（每条 src/href 是否解析到真实文件） |
 | `verify-color-and-typography.mjs` | R-8.16、R-8.16.1～6、R-12.8.14、R-12.8.15 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` `[--color-tolerance 3]` `[--size-tolerance 1]` `[--json]` `[--json-output <路径>]` | 纯色 / 文字色 / 字号 / 字重 / 行高 / 字体可用性 / 四元组记录 |
 | `verify-motion.mjs` | R-6.9、R-6.9.1～4、R-6.7 | `--html <产物HTML>` `[--decisions <decisions.md>]` `[--design <节点JSON>]` | 布局属性过渡 / transition all / 未定义动画 / JS 逐帧 / 两栏表 |
 | `verify-motion-playback.mjs` | R-8.19、R-8.19.1～4 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` | 零时长 / linear 缓动 / 动布局属性 / 无限循环 / 无视觉变化 |
