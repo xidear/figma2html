@@ -1,0 +1,70 @@
+name: gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  skill-integrity:
+    name: 规则集完整性
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skill: [figma2page, figma2frame, figma2sites, figma2html]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 条款编号与悬空引用
+        run: node skills/${{ matrix.skill }}/scripts/verify-skill-integrity.mjs --skill skills/${{ matrix.skill }}/SKILL.md
+      - name: 可移植性
+        run: node skills/${{ matrix.skill }}/scripts/verify-portability.mjs
+
+  figma-readonly:
+    name: Figma 只读审计
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skill: [figma2page, figma2frame, figma2sites, figma2html]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 禁止写 Figma 设计内容
+        run: node skills/${{ matrix.skill }}/scripts/verify-figma-readonly.mjs --skill-dir skills/${{ matrix.skill }}
+
+  version-parity:
+    name: 跨版本一致性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 单页版与全站版条款对齐
+        run: node skills/figma2sites/scripts/verify-version-parity.mjs --full skills/figma2sites --frame skills/figma2page
+
+  fixture-gates:
+    name: 固定样本门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 渲染固定样本
+        run: node skills/figma2sites/reference/render-figma-html.mjs --design fixtures/frame.json --output fixtures/index.html
+      - name: 元素覆盖
+        run: node skills/figma2sites/scripts/verify-node-coverage.mjs --design fixtures/frame.json --html fixtures/index.html
+      - name: 布局结构
+        run: node skills/figma2sites/scripts/verify-layout-structure.mjs --design fixtures/frame.json --html fixtures/index.html
+      - name: 渐变蒙版
+        run: node skills/figma2sites/scripts/verify-gradient-and-mask.mjs --design fixtures/frame.json --html fixtures/index.html
+      - name: 素材引用
+        run: node skills/figma2sites/scripts/verify-asset-references.mjs --output-dir fixtures

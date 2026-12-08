@@ -1,0 +1,145 @@
+{
+ "id": "1047:1721",
+ "name": "祭品",
+ "type": "FRAME",
+ "scrollBehavior": "SCROLLS",
+ "children": [
+  {
+   "id": "1047:1722",
+   "name": "0000 1",
+   "type": "RECTANGLE",
+   "scrollBehavior": "SCROLLS",
+   "blendMode": "PASS_THROUGH",
+   "fills": [
+    {
+     "blendMode": "NORMAL",
+     "type": "IMAGE",
+     "scaleMode": "FILL",
+     "imageRef": "0faeedd0b84f5264012de8529cc366f4a2a56f89"
+    }
+   ],
+   "fillGeometry": [
+    {
+     "path": "M0 0L35 0L35 20L0 20L0 0Z",
+     "windingRule": "NONZERO"
+    }
+   ],
+   "strokes": [],
+   "strokeWeight": 1,
+   "strokeAlign": "INSIDE",
+   "strokeGeometry": [],
+   "absoluteBoundingBox": {
+    "x": -6171,
+    "y": 401,
+    "width": 35,
+    "height": 20
+   },
+   "absoluteRenderBounds": {
+    "x": -6171,
+    "y": 401,
+    "width": 35,
+    "height": 20
+   },
+   "preserveRatio": true,
+   "targetAspectRatio": {
+    "x": 1643,
+    "y": 942
+   },
+   "constraints": {
+    "vertical": "CENTER",
+    "horizontal": "CENTER"
+   },
+   "relativeTransform": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     13
+    ]
+   ],
+   "size": {
+    "x": 35,
+    "y": 20
+   },
+   "effects": [],
+   "interactions": [],
+   "complexStrokeProperties": {
+    "strokeType": "BASIC"
+   }
+  }
+ ],
+ "blendMode": "PASS_THROUGH",
+ "clipsContent": false,
+ "background": [],
+ "fills": [],
+ "strokes": [],
+ "strokeWeight": 1,
+ "strokeAlign": "INSIDE",
+ "backgroundColor": {
+  "r": 0,
+  "g": 0,
+  "b": 0,
+  "a": 0
+ },
+ "fillGeometry": [],
+ "strokeGeometry": [],
+ "absoluteBoundingBox": {
+  "x": -6172,
+  "y": 388,
+  "width": 37,
+  "height": 41
+ },
+ "absoluteRenderBounds": {
+  "x": -6172,
+  "y": 388,
+  "width": 37,
+  "height": 41
+ },
+ "constraints": {
+  "vertical": "TOP",
+  "horizontal": "LEFT"
+ },
+ "relativeTransform": [
+  [
+   1,
+   0,
+   -6172
+  ],
+  [
+   0,
+   1,
+   388
+  ]
+ ],
+ "size": {
+  "x": 37,
+  "y": 41
+ },
+ "exportSettings": [
+  {
+   "suffix": "",
+   "format": "PNG",
+   "constraint": {
+    "type": "SCALE",
+    "value": 1
+   }
+  },
+  {
+   "suffix": "@2x",
+   "format": "PNG",
+   "constraint": {
+    "type": "SCALE",
+    "value": 2
+   }
+  }
+ ],
+ "effects": [],
+ "interactions": [],
+ "complexStrokeProperties": {
+  "strokeType": "BASIC"
+ }
+}

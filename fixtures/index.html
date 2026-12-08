@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>祭品</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f0f0f0; }
+img { display: block; }
+@keyframes figma-enter-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes figma-press-feedback {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+@keyframes figma-image-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes figma-skeleton-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes figma-overlay-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+[data-id="1047:1721"] { animation: figma-enter-fade 220ms ease-out both; }
+[data-id="1047:1722"] { animation: figma-image-reveal 220ms ease; }
+</style>
+</head>
+<body>
+<div data-id="1047:1721" style="position: relative; width: 37px; height: 41px"><img data-id="1047:1722" style="position: absolute; left: 1px; top: 13px; width: 35px; height: 20px" src="assets/1047_1722.png"></div>
+</body>
+</html>
