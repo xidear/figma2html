@@ -1,6 +1,6 @@
 ---
 name: figma2page
-description: 把单个 Figma 画板落地成像素级还原 HTML 的规则集，只含还原层，不带框架思维。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、8 类还原门禁、字段与后端改动纪律、多设计稿回归。产出是一个画板对应一份 HTML 加一份素材目录。项目专有内容一律外置到 `.figma-project.yaml`。适用于任意前端技术栈与任意后端。Use when converting one Figma frame into a single-page pixel-accurate HTML build.
+description: 把单个 Figma 画板落地成像素级还原 HTML 的规则集，只含还原层，不带框架思维。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、9 类还原门禁、字段与后端改动纪律、多设计稿回归。322 条规则全部有机械断言脚本。产出是一个画板对应一份 HTML 加一份素材目录。项目专有内容一律外置到 `.figma-project.yaml`。适用于任意前端技术栈与任意后端。Use when converting one Figma frame into a single-page pixel-accurate HTML build.
 metadata:
   version: "1"
   owner: portable

@@ -4,9 +4,9 @@
 
 带框架思维，抽共享组件与全局 CSS。
 
-`figma2sites` 与 `figma2html` 内容完全相同，任选其一调用。
+`figma2sites` 做多页整体转换，产出四层框架。
 
-只转单个画板、不需要共享组件时，用 `figma2page`（别名 `figma2frame`）。
+只转单个画板、不需要共享组件时，用 `figma2page`。
 
 ## 一、调用方式（三种，任选）
 
@@ -24,7 +24,7 @@
 落地这个设计稿：https://www.figma.com/design/<fileKey>/<name>?node-id=<nodeId>
 ```
 
-触发词：`figma2sites`、`figma2html`、`整站落地`、`Figma 转 HTML`、`设计稿还原`。
+触发词：`figma2sites`、`整站落地`、`Figma 转 HTML`、`设计稿还原`。
 
 ### 方式 2：在 Cursor 里
 
@@ -53,9 +53,7 @@ $skill = 'C:\Users\admin\.dsh\skills\figma2sites'
 | 位置 | 路径 | 用途 |
 |---|---|---|
 | DSH | `C:\Users\admin\.dsh\skills\figma2sites\` | DSH 会话自动加载 |
-| DSH 别名 | `C:\Users\admin\.dsh\skills\figma2html\` | 内容相同 |
 | Cursor | `D:\works\ymy\.cursor\skills\figma2sites\` | Cursor 会话自动加载 |
-| Cursor 别名 | `D:\works\ymy\.cursor\skills\figma2html\` | 内容相同 |
 | 开源 | `https://github.com/xidear/figma2html/tree/main/skills/figma2sites` | 公开分享 |
 
 ## 三、前置条件

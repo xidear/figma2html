@@ -22,16 +22,16 @@
 
 | 定位 | 名字 | 规则 | 脚本 | 产出 |
 |---|---|---|---|---|
-| **单页面**（不带框架思维） | `figma2page` 或 `figma2frame` | 318 条 | 16 个 | 一个画板 → 一份 HTML + 一份素材目录 |
-| **全站**（带框架思维） | `figma2sites` 或 `figma2html` | 340 条 | 21 个 | 多页 + 四层框架（tokens / base / components / pages） |
+| **单页面**（不带框架思维） | `figma2page` | 322 条 | 19 个 | 一个画板 → 一份 HTML + 一份素材目录 |
+| **全站**（带框架思维） | `figma2sites` | 344 条 | 24 个 | 多页 + 四层框架（tokens / base / components / pages） |
 
 **怎么选**：只转一个画板、不需要共享组件与全局 CSS → `figma2page`。
 要把整个设计稿的几十个页面一起转、需要统一头部 / tabBar / 金刚区 / 全局样式 → `figma2sites`。
 
-两个版本共享同一套还原层规则与 8 类还原门禁。全站版额外包含框架分层、
+两个版本共享同一套还原层规则与 9 类还原门禁。全站版额外包含框架分层、
 数据与资源分流、依赖图、像素级回归 4 类规则与 2 个框架门禁。
 
-`figma2page` 与 `figma2frame` 内容完全相同，`figma2sites` 与 `figma2html` 内容完全相同。
+`figma2page` 与 `figma2sites` 是两套独立规则集，各自对应一种产出形态。
 保留两个名字只为方便记忆与调用，规则与门禁逐字一致。
 
 ## 核心主张
@@ -136,11 +136,11 @@
 
 ## 目录结构
 
-四个目录，两两内容相同：单页面版为 `figma2page` / `figma2frame`，全站版为 `figma2sites` / `figma2html`。
+两个目录，各对应一种产出形态。
 
 ```
 skills/
-├── figma2page/                单页面版（318 条规则，16 个脚本）
+├── figma2page/                单页面版（322 条规则，19 个脚本）
 │   ├── SKILL.md
 │   ├── USAGE.md
 │   ├── scripts/
@@ -152,10 +152,14 @@ skills/
 │   │   ├── verify-motion.mjs
 │   │   ├── verify-gradient-pixels.mjs
 │   │   ├── verify-motion-playback.mjs
+│   │   ├── verify-asset-references.mjs
 │   │   ├── verify-page-css-discipline.mjs
 │   │   ├── verify-skill-integrity.mjs
 │   │   ├── verify-portability.mjs
+│   │   ├── verify-path-resolution.mjs
+│   │   ├── verify-figma-readonly.mjs
 │   │   ├── run-regression-matrix.mjs
+│   │   ├── run-regression-sweep.mjs
 │   │   ├── run-cross-validation.mjs
 │   │   ├── generate-verify-md.mjs
 │   │   └── png-decoder.mjs
@@ -164,31 +168,27 @@ skills/
 │       ├── download-assets.mjs
 │       └── rewrite-asset-refs.mjs
 │
-├── figma2frame/               与 figma2page 内容完全相同
-│
-├── figma2sites/               全站版（340 条规则，21 个脚本）
-│   ├── SKILL.md
-│   ├── USAGE.md
-│   ├── scripts/               单页面版全部 16 个，另加 5 个框架层
-│   │   ├── verify-framework-layers.mjs      四层分层 / 类名前缀 / 重复声明块
-│   │   ├── verify-data-and-resources.mjs    数据标注 / 资源分流 / 状态覆盖
-│   │   ├── generate-dependency-graph.mjs    依赖图（text / mermaid / json）
-│   │   ├── verify-frozen-snapshot.mjs       冻结基线 SHA256 校验
-│   │   ├── verify-version-parity.mjs        跨版本条款与脚本漂移检查
-│   │   └── （其余 16 个与单页面版相同）
-│   └── reference/
-│       ├── render-figma-html.mjs
-│       ├── download-assets.mjs
-│       └── rewrite-asset-refs.mjs
-│
-└── figma2html/                与 figma2sites 内容完全相同
+└── figma2sites/               全站版（344 条规则，24 个脚本）
+    ├── SKILL.md
+    ├── USAGE.md
+    ├── scripts/               单页面版全部 19 个，另加 5 个框架层
+    │   ├── verify-framework-layers.mjs      四层分层 / 类名前缀 / 重复声明块
+    │   ├── verify-data-and-resources.mjs    数据标注 / 资源分流 / 状态覆盖
+    │   ├── generate-dependency-graph.mjs    依赖图（text / mermaid / json）
+    │   ├── verify-frozen-snapshot.mjs       冻结基线 SHA256 校验
+    │   ├── verify-version-parity.mjs        跨版本条款与脚本漂移检查
+    │   └── （其余 19 个与单页面版相同）
+    └── reference/
+        ├── render-figma-html.mjs
+        ├── download-assets.mjs
+        └── rewrite-asset-refs.mjs
 ```
 
 ## 使用方式
 
 ### 1. 作为 AI 编码助手的规则集
 
-把 `skills/figma2html/` 放进你的 skill 目录（Cursor / Claude Code / DSH 等），
+把 `skills/figma2page/` 或 `skills/figma2sites/` 放进你的 skill 目录（Cursor / Claude Code / DSH 等），
 在项目根目录建 `.figma-project.yaml` 填入 7 个变量：
 
 ```yaml

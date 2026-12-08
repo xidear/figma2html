@@ -1,6 +1,6 @@
 ---
 name: figma2sites
-description: 把 Figma 设计稿落地成像素级还原 HTML 的完整规则集，含还原层与框架层，带框架思维。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、8 类还原门禁、字段与后端改动纪律、多设计稿回归、四层框架分层（tokens/base/components/pages）、数据与资源分流、依赖图、像素级回归。338 条规则全部有机械断言脚本。项目专有内容一律外置到 `.figma-project.yaml`。适用于任意前端技术栈与任意后端。Use when converting a whole Figma design set into a multi-page framework build in any repository.
+description: 把 Figma 设计稿落地成像素级还原 HTML 的完整规则集，含还原层与框架层，带框架思维。覆盖：目标画板选版本、读设计稿字段、布局解法、视觉属性判据、一次性改完的全局规划法、9 类还原门禁、字段与后端改动纪律、多设计稿回归、四层框架分层（tokens/base/components/pages）、数据与资源分流、依赖图、像素级回归。344 条规则全部有机械断言脚本。项目专有内容一律外置到 `.figma-project.yaml`。适用于任意前端技术栈与任意后端。Use when converting a whole Figma design set into a multi-page framework build in any repository.
 metadata:
   version: "3"
   owner: portable

@@ -4,9 +4,9 @@
 
 不带框架思维，不抽共享组件。只保证这一页与设计稿逐像素一致。
 
-`figma2page` 与 `figma2frame` 内容完全相同，任选其一调用。
+`figma2page` 只做单页面还原，不含框架分层。
 
-要多页整体转换、需要共享头部 / tabBar / 全局 CSS 时，用 `figma2sites`（别名 `figma2html`）。
+要多页整体转换、需要共享头部 / tabBar / 全局 CSS 时，用 `figma2sites`。
 
 ## 一、调用方式
 
@@ -16,7 +16,7 @@
 用 figma2page 转这个画板：https://www.figma.com/design/<fileKey>/<name>?node-id=<nodeId>
 ```
 
-触发词：`figma2page`、`figma2frame`、`转这个画板`、`单页还原`、`设计稿转 HTML`。
+触发词：`figma2page`、`转这个画板`、`单页还原`、`设计稿转 HTML`。
 
 ### 方式 2：直接跑脚本
 
@@ -36,9 +36,7 @@ $skill = 'C:\Users\admin\.dsh\skills\figma2page'
 | 位置 | 路径 |
 |---|---|
 | DSH | `C:\Users\admin\.dsh\skills\figma2page\` |
-| DSH 别名 | `C:\Users\admin\.dsh\skills\figma2frame\`（内容相同） |
 | Cursor | `D:\works\ymy\.cursor\skills\figma2page\` |
-| Cursor 别名 | `D:\works\ymy\.cursor\skills\figma2frame\`（内容相同） |
 | 开源 | `https://github.com/xidear/figma2html/tree/main/skills/figma2page` |
 
 ## 三、前置条件
@@ -217,9 +215,8 @@ $env:FIGMA_TOKEN = 'figd_xxx'
 
 | 项 | figma2page（单页面） | figma2sites（全站） |
 |---|---|---|
-| 别名 | `figma2frame` | `figma2html` |
-| 规则 | 321 条 | 343 条 |
-| 脚本 | 17 个 | 22 个 |
+| 规则 | 322 条 | 344 条 |
+| 脚本 | 19 个 | 24 个 |
 | 门禁 | 9 类 | 11 类 |
 | 框架门禁 | 无 | 2 类（框架分层、数据资源） |
 | 四层分层 | 无 | tokens / base / components / pages |
