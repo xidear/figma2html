@@ -1,0 +1,42 @@
+{
+ "id": "motion:root",
+ "name": "动效样本",
+ "type": "FRAME",
+ "visible": true,
+ "absoluteBoundingBox": {
+  "x": 0,
+  "y": 0,
+  "width": 240,
+  "height": 240
+ },
+ "clipsContent": true,
+ "children": [
+  {
+   "id": "motion:card",
+   "name": "淡入卡片",
+   "type": "RECTANGLE",
+   "visible": true,
+   "absoluteBoundingBox": {
+    "x": 40,
+    "y": 40,
+    "width": 160,
+    "height": 160
+   },
+   "fills": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "color": {
+      "r": 0.12156862745098039,
+      "g": 0.48627450980392156,
+      "b": 0.42745098039215684,
+      "a": 1
+     }
+    }
+   ],
+   "strokes": [],
+   "effects": []
+  }
+ ]
+}

@@ -5,13 +5,14 @@
 **每个样本都覆盖不同的门禁路径。** 只有让门禁真正执行比对，
 才能证明它工作；一个永远 SKIP 的门禁等于不存在。
 
-## 一、三个样本的分工
+## 一、四个样本的分工
 
 | 样本 | 大小 | 覆盖的门禁路径 |
 |---|---|---|
 | `fixtures/` | 15.9 KB | 图片素材、布局、覆盖、素材引用 |
 | `fixtures/gradient/` | 1.7 KB | 渐变节点、渐变像素真实采样 |
 | `fixtures/mask/` | 3.1 KB | 蒙版双分支、蒙版像素采样 |
+| `fixtures/motion/` | 1.7 KB | 动效声明、动效播放、颜色字体 |
 | `fixtures/multipage/` | 4.3 KB | 四层框架、数据资源、依赖图 |
 
 ## 二、fixtures/（单页图片样本）
@@ -109,7 +110,50 @@ mask:root       FRAME      240×240
 
 **覆盖的能力**：蒙版节点不能被隐藏、不能被渲染成色块、必须按 maskType 裁剪。
 
-## 五、fixtures/multipage/（四层框架样本）
+## 五、fixtures/motion/（动效样本）
+
+```text
+fixtures/motion/
+├── frame.json      671 字节   240×240 画板，含 1 个纯色矩形
+├── index.html      704 字节   入场淡入 320ms ease-out
+└── decisions.md    322 字节   动效两栏表
+```
+
+动效参数：
+
+```text
+@keyframes motion-fade-in   opacity 0 → 1
+animation: 320ms ease-out both
+单次播放，不循环
+```
+
+**门禁结果**：
+
+```text
+元素覆盖    PASS 0 / 1
+布局结构    PASS 0 / 1
+渐变蒙版    SKIP 0 / 0
+视觉渲染    PASS 0 / 2
+颜色字体    PASS 0 / 1   纯色矩形
+动效声明    PASS 0 / 2   @keyframes + animation
+动效播放    PASS 0 / 1   真实播放采样
+素材引用    PASS 0 / 0
+```
+
+**覆盖的能力**：动效声明格式、动效两栏表、真实播放采样、零时长、linear 缓动、无限循环。
+
+**三个违规分支已逐一验证**：
+
+```text
+animation: fade 0ms ease-out both      → animation-zero-duration
+animation: fade 320ms linear both      → animation-linear-easing
+animation: fade 320ms ease-out infinite → animation-infinite
+```
+
+**两栏表必须有两个固定章节**：`## 已实现的动效` 与 `## 判定不加的动效`。
+缺任一个报 `motion-table-missing-section`。
+
+## 六、fixtures/multipage/（四层框架样本）
 
 ```text
 fixtures/multipage/
@@ -153,7 +197,7 @@ pages/*.html → styles/pages.css → components.css → base.css → tokens.css
 **覆盖的能力**：四层划分、层依赖方向、类名前缀、重复声明块、可变容器高度、
 状态覆盖、资源分流。
 
-## 六、为什么用手工样本
+## 七、为什么用手工样本
 
 真实设计稿的样本都太大：
 
@@ -173,7 +217,7 @@ pages/*.html → styles/pages.css → components.css → base.css → tokens.css
 
 CI 跑固定样本证明门禁没坏，本地跑真实稿证明门禁够用。两者都要。
 
-## 七、新增样本的要求
+## 八、新增样本的要求
 
 新增 fixture 时：
 
@@ -191,20 +235,23 @@ CI 跑固定样本证明门禁没坏，本地跑真实稿证明门禁够用。�
    CI 环境无凭据，样本必须自包含
 ```
 
-## 八、CI 里的样本使用
+## 九、CI 里的样本使用
 
 ```text
 固定样本门禁 job
   渲染 fixtures/frame.json
   元素覆盖 / 布局结构 / 渐变蒙版 / 素材引用
-  元素覆盖（蒙版样本）/ 渐变蒙版（蒙版样本）
+  元素覆盖（蒙版样本）/ 渐变蒙版（蒙版样本）    fixtures/mask
+  动效声明（动效样本）                        fixtures/motion
 
 浏览器门禁 job
-  视觉渲染 / 颜色字体 / 渐变像素 / 动效播放
-  渐变像素（真实采样）      fixtures/gradient
-  渐变像素（蒙版样本）      fixtures/mask
-  视觉渲染（渐变样本）      fixtures/gradient
+  视觉渲染 / 颜色字体 / 渐变像素 / 动效播放      fixtures
+  渐变像素（真实采样）                        fixtures/gradient
+  视觉渲染（渐变样本）                        fixtures/gradient
+  渐变像素（蒙版样本）                        fixtures/mask
+  动效播放（动效样本）                        fixtures/motion
+  颜色字体（动效样本）                        fixtures/motion
 
 框架层门禁 job
-  框架分层 / 数据资源 / 素材引用 / 依赖图   fixtures/multipage
+  框架分层 / 数据资源 / 素材引用 / 依赖图        fixtures/multipage
 ```

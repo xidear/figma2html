@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>动效样本</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #ffffff; }
+@keyframes motion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+[data-id="motion:card"] {
+  animation: motion-fade-in 320ms ease-out both;
+}
+</style>
+</head>
+<body>
+<div data-id="motion:root" style="position: relative; width: 240px; height: 240px; overflow: hidden">
+<div data-id="motion:card" style="position: absolute; left: 40px; top: 40px; width: 160px; height: 160px; background: rgba(31, 124, 109, 1)"></div>
+</div>
+</body>
+</html>
