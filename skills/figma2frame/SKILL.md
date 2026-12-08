@@ -462,7 +462,7 @@ GRADIENT_DIAMOND  → conic-gradient(from 45deg at <cx>% <cy>%, stops)
 > 只校验色标数量，`PASS 0/8`。
 
 **R-4.9.7** 修渐变门禁后必须**回归全部已有样本**，不许只验合成稿。
-判据：跑 124 张真实稿的渐变蒙版与渐变像素门禁，FAIL 与 ERR 必须为 0。
+判据：跑当前全部真实稿的渐变蒙版与渐变像素门禁，FAIL 与 ERR 必须为 0。
 
 > 实测：修完三处后跑 124 张，
 > 渐变蒙版 `PASS 110 / FAIL 0 / SKIP 14`，渐变像素 `PASS 18 / FAIL 0 / SKIP 106`，
@@ -2503,7 +2503,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-motion-playback.mjs` | R-8.19、R-8.19.1～4 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` | 零时长 / linear 缓动 / 动布局属性 / 无限循环 / 无视觉变化 |
 | `verify-gradient-pixels.mjs` | R-8.18、R-8.18.1～3 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` `[--tolerance 12]` `[--samples 9]` | 渐变像素采样比对 / 遮挡跳过 / 图片背景跳过 |
 | `png-decoder.mjs` | —（工具库） | 被 `verify-gradient-pixels.mjs` 引用 | PNG 解码（无第三方依赖） |
-| `generate-verify-md.mjs` | R-12.8、R-12.8.1～18 | `--design <节点JSON>` `--html <产物HTML>` `[--output verify.md]` `[--project-config <yaml>]` `[--profiles <画像目录>]` `[--decisions <decisions.md>]` `[--cdp <CDP_ENDPOINT>]` `[--task <名称>]` | verify.md 七节骨架 + 8 个门禁结果 + 画板判定自动推导 |
+| `generate-verify-md.mjs` | R-12.8、R-12.8.1～18 | `--design <节点JSON>` `--html <产物HTML>` `[--output verify.md]` `[--project-config <yaml>]` `[--profiles <画像目录>]` `[--decisions <decisions.md>]` `[--cdp <CDP_ENDPOINT>]` `[--task <名称>]` | verify.md 七节骨架 + 9 个门禁结果 + 画板判定自动推导 |
 | `verify-skill-integrity.mjs` | R-9.8.3、R-12.7、R-0.4 | `--skill <SKILL.md>` | 悬空引用 / 编号重复 / 硬编码 / 脚本缺失 / 项目专有标识符 |
 | `verify-portability.mjs` | R-0.1、R-0.2 | 无参数 | 可移植性实证（虚拟项目代入 + 标识符扫描） |
 | `verify-figma-readonly.mjs` | R-13.7 | `[--skill-dir <目录>]` | Figma 只读审计（禁止 POST/PUT/PATCH/DELETE 写设计内容） |
