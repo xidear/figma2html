@@ -1,0 +1,52 @@
+@import url("./base.css");
+
+.c-header {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--spacing-page);
+  font-size: var(--font-size-title);
+  font-weight: 500;
+}
+
+.c-list-item {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--spacing-page);
+  background: #ffffff;
+}
+
+.c-list-item + .c-list-item {
+  border-top: 1px solid var(--color-divider);
+}
+
+.c-tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 50px;
+  background: #ffffff;
+  color: var(--color-muted);
+}
+
+.c-tabbar-item.is-active {
+  color: var(--color-primary);
+}
+
+.c-scroll-region {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.c-hero {
+  border-radius: var(--radius-card);
+}
+
+.c-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px var(--spacing-page);
+  color: var(--color-muted);
+}

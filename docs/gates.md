@@ -539,24 +539,57 @@ node verify-page-css-discipline.mjs --src 页面源码目录
 
 ## 六、CI 与本地回归的分工
 
-CI 跑 12 个不需要浏览器的门禁：
+CI 分 5 个 job，覆盖全部 22 个脚本：
 
-```text
-verify-skill-integrity × 4 个 skill
-verify-portability × 4 个 skill
-verify-figma-readonly × 4 个 skill
-verify-version-parity
-verify-node-coverage
-verify-layout-structure
-verify-gradient-and-mask
-verify-asset-references
+| Job | 跑什么 | 数量 |
+|---|---|---|
+| 规则集完整性 | `verify-skill-integrity` + `verify-portability`，4 个 skill 各一遍 | 8 |
+| Figma 只读审计 | `verify-figma-readonly`，4 个 skill 各一遍 | 4 |
+| 跨版本一致性 | `verify-version-parity` | 1 |
+| 固定样本门禁 | 渲染 fixture 后跑 `verify-node-coverage`、`verify-layout-structure`、`verify-gradient-and-mask`、`verify-asset-references` | 4 |
+| 浏览器门禁 | 启动 headless Chrome 后跑 `verify-visual-render`、`verify-color-and-typography`、`verify-gradient-pixels`、`verify-motion-playback` | 4 |
+
+浏览器 job 的步骤：
+
+```bash
+google-chrome --headless=new --disable-gpu --no-sandbox \
+  --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-profile about:blank &
+
+for attempt in $(seq 1 30); do
+  if curl -sf http://127.0.0.1:9222/json/version > /dev/null; then
+    echo "CDP 就绪（第 ${attempt} 次探测）"
+    exit 0
+  fi
+  sleep 1
+done
+echo "CDP 启动超时"
+exit 1
 ```
 
-本地回归跑全部 22 个，含 4 个需要 CDP 的：
+**SKIP 处理**：`run-gate-allowing-skip.sh` 把退出码 0 与 2 都当通过，
+其他退出码当失败。逻辑集中在一个文件里，避免每个步骤各写一套。
+
+本地回归跑同一套脚本，额外可跑多张样本的批量回归：
 
 ```text
-verify-visual-render
-verify-color-and-typography
-verify-gradient-pixels
-verify-motion-playback
+verify-gradient-pixels    需要 CDP
+verify-motion-playback    需要 CDP
 ```
+
+**CI 与本地用同一份脚本，不维护两套判定逻辑。**
+
+## 七、路径解析的硬要求
+
+4 个浏览器门禁都用 `pathToFileURL(path.resolve(htmlPath)).href` 构造导航 URL。
+
+```
+正确：file:///D:/works/.../fixtures/index.html
+错误：file:///fixtures/index.html        ← 相对路径直接拼前缀，指向文件系统根
+```
+
+**不要用字符串拼接构造 file URL。** 相对路径、Windows 盘符、UNC 路径三种情况都会出错。
+
+> 真实反例：4 个门禁原先写 `'file:///' + htmlPath.replace(/\\/g, '/')`。
+> 本地传绝对路径时正常，CI 传相对路径 `fixtures/index.html` 时
+> 得到 `file:///fixtures/index.html`，页面永远加载不出来，
+> 轮询 20 秒后报 `页面求值失败（超时） 最后一次 probe="waiting"`。

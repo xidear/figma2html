@@ -1,0 +1,11 @@
+:root {
+  --color-primary: #1f7c6d;
+  --color-text: #111111;
+  --color-muted: #666666;
+  --color-page: #f0f0f0;
+  --color-divider: #eeeeee;
+  --font-size-base: 14px;
+  --font-size-title: 18px;
+  --radius-card: 12px;
+  --spacing-page: 16px;
+}

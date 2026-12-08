@@ -223,6 +223,38 @@ node scripts/verify-portability.mjs
 `verify-portability.mjs` 会做一次虚拟项目代入测试：
 把规则集原样用于一个虚构项目，扫描是否出现任何项目专有标识符。
 
+## 持续集成
+
+每次推送与拉取请求跑 5 个 job，覆盖全部 22 个脚本：
+
+| Job | 内容 |
+|---|---|
+| 规则集完整性 | 4 个 skill 各跑一遍条款检查与可移植性 |
+| Figma 只读审计 | 4 个 skill 各扫一遍写操作 |
+| 跨版本一致性 | 单页版与全站版条款对齐 |
+| 固定样本门禁 | 渲染 fixture 后跑覆盖、布局、渐变蒙版、素材引用 |
+| 浏览器门禁 | 启动 headless Chrome 后跑视觉、颜色、渐变像素、动效播放 |
+
+浏览器 job 启动 Chrome 后轮询 CDP 端点，就绪再跑门禁：
+
+```bash
+google-chrome --headless=new --disable-gpu --no-sandbox \
+  --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-profile about:blank &
+
+for attempt in $(seq 1 30); do
+  if curl -sf http://127.0.0.1:9222/json/version > /dev/null; then
+    echo "CDP 就绪（第 ${attempt} 次探测）"
+    exit 0
+  fi
+  sleep 1
+done
+echo "CDP 启动超时"
+exit 1
+```
+
+退出码由 `run-gate-allowing-skip.sh` 统一处理：0 与 2 算通过，其他算失败。
+**SKIP 不算失败，但真实 FAIL 必须中断构建。**
+
 ## 框架级分层
 
 多页面产出时，规则要求按四层组织，不许各页各自建组件：

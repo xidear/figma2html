@@ -1,0 +1,24 @@
+@import url("./tokens.css");
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: 'PingFang SC', sans-serif;
+  font-size: var(--font-size-base);
+}
+
+img {
+  display: block;
+}
+
+.g-page-root {
+  position: relative;
+  width: 375px;
+  margin: 0 auto;
+}

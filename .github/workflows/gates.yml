@@ -69,6 +69,23 @@ jobs:
       - name: 素材引用
         run: node skills/figma2sites/scripts/verify-asset-references.mjs --output-dir fixtures
 
+  framework-gates:
+    name: 框架层门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 框架分层
+        run: node skills/figma2sites/scripts/verify-framework-layers.mjs --output-dir fixtures/multipage
+      - name: 数据资源
+        run: node skills/figma2sites/scripts/verify-data-and-resources.mjs --output-dir fixtures/multipage
+      - name: 素材引用
+        run: node skills/figma2sites/scripts/verify-asset-references.mjs --output-dir fixtures/multipage
+      - name: 依赖图
+        run: node skills/figma2sites/scripts/generate-dependency-graph.mjs --output-dir fixtures/multipage
+
   browser-gates:
     name: 浏览器门禁
     runs-on: ubuntu-latest
