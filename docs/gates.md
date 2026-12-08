@@ -1,6 +1,6 @@
 # 门禁参考
 
-23 个脚本的完整参数、输出格式与退出码。全部脚本用 Node.js 运行，无第三方依赖。
+24 个脚本的完整参数、输出格式与退出码。全部脚本用 Node.js 运行，无第三方依赖。
 
 ## 退出码约定
 
@@ -388,9 +388,9 @@ node verify-version-parity.mjs --full figma2sites目录 --frame figma2page目录
   单页版独有: 0 条（应为 0）
 
 === 脚本 ===
-  完整版: 23 个
-  单页版: 18 个
-  共享: 18 个
+  完整版: 24 个
+  单页版: 19 个
+  共享: 19 个
   共享但内容不同: 1 个（generate-verify-md.mjs）
   完整版独有: 5 个
 
@@ -539,7 +539,7 @@ node verify-page-css-discipline.mjs --src 页面源码目录
 
 ## 六、CI 与本地回归的分工
 
-CI 分 5 个 job，覆盖全部 23 个脚本：
+CI 分 5 个 job，覆盖全部 24 个脚本：
 
 | Job | 跑什么 | 数量 |
 |---|---|---|

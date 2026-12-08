@@ -11,7 +11,7 @@
 文档：
 
 - [架构说明](docs/architecture.md) — 四层模型与门禁职责边界
-- [门禁参考](docs/gates.md) — 23 个脚本的参数、输出格式与退出码
+- [门禁参考](docs/gates.md) — 24 个脚本的参数、输出格式与退出码
 - [贡献指南](docs/contributing.md) — 新增规则的完整流程与提交前检查清单
 - [固定样本说明](fixtures/README.md) — 五个样本各覆盖哪些门禁路径
 - [回归记录](docs/regression/README.md) — 286 张真实稿的扫描结果与复现方法
@@ -228,7 +228,7 @@ node scripts/verify-portability.mjs
 
 ## 持续集成
 
-每次推送与拉取请求跑 5 个 job，覆盖全部 23 个脚本：
+每次推送与拉取请求跑 5 个 job，覆盖全部 24 个脚本：
 
 | Job | 内容 |
 |---|---|

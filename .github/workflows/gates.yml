@@ -133,5 +133,7 @@ jobs:
         run: bash skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-motion-playback.mjs --design fixtures/motion/frame.json --html fixtures/motion/index.html --cdp http://127.0.0.1:9222
       - name: 颜色字体（动效样本）
         run: bash skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-color-and-typography.mjs --design fixtures/motion/frame.json --html fixtures/motion/index.html --cdp http://127.0.0.1:9222
+      - name: 颜色字体（文字样本）
+        run: bash skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-color-and-typography.mjs --design fixtures/typography/frame.json --html fixtures/typography/index.html --cdp http://127.0.0.1:9222
       - name: 视觉渲染（渐变样本）
         run: bash skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-visual-render.mjs --design fixtures/gradient/frame.json --html fixtures/gradient/index.html --cdp http://127.0.0.1:9222

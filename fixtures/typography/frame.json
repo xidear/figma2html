@@ -1,0 +1,118 @@
+{
+ "id": "type:root",
+ "name": "文字样本",
+ "type": "FRAME",
+ "visible": true,
+ "absoluteBoundingBox": {
+  "x": 0,
+  "y": 0,
+  "width": 320,
+  "height": 200
+ },
+ "clipsContent": true,
+ "children": [
+  {
+   "id": "type:title",
+   "name": "标题",
+   "type": "TEXT",
+   "visible": true,
+   "absoluteBoundingBox": {
+    "x": 16,
+    "y": 16,
+    "width": 288,
+    "height": 28
+   },
+   "characters": "标题文字",
+   "fills": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "color": {
+      "r": 0.06666666666666667,
+      "g": 0.06666666666666667,
+      "b": 0.06666666666666667,
+      "a": 1
+     }
+    }
+   ],
+   "style": {
+    "fontFamily": "PingFang SC",
+    "fontSize": 20,
+    "fontWeight": 600,
+    "lineHeightPx": 28,
+    "letterSpacing": 0,
+    "textAlignHorizontal": "LEFT",
+    "textAlignVertical": "TOP",
+    "textAutoResize": "HEIGHT"
+   },
+   "strokes": [],
+   "effects": []
+  },
+  {
+   "id": "type:body",
+   "name": "正文",
+   "type": "TEXT",
+   "visible": true,
+   "absoluteBoundingBox": {
+    "x": 16,
+    "y": 56,
+    "width": 288,
+    "height": 20
+   },
+   "characters": "正文说明文字",
+   "fills": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "color": {
+      "r": 0.4,
+      "g": 0.4,
+      "b": 0.4,
+      "a": 1
+     }
+    }
+   ],
+   "style": {
+    "fontFamily": "PingFang SC",
+    "fontSize": 14,
+    "fontWeight": 400,
+    "lineHeightPx": 20,
+    "letterSpacing": 0,
+    "textAlignHorizontal": "LEFT",
+    "textAlignVertical": "TOP",
+    "textAutoResize": "HEIGHT"
+   },
+   "strokes": [],
+   "effects": []
+  },
+  {
+   "id": "type:panel",
+   "name": "纯色面板",
+   "type": "RECTANGLE",
+   "visible": true,
+   "absoluteBoundingBox": {
+    "x": 16,
+    "y": 96,
+    "width": 288,
+    "height": 80
+   },
+   "fills": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "color": {
+      "r": 0.12156862745098039,
+      "g": 0.48627450980392156,
+      "b": 0.42745098039215684,
+      "a": 1
+     }
+    }
+   ],
+   "strokes": [],
+   "effects": []
+  }
+ ]
+}

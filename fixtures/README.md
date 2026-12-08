@@ -5,14 +5,15 @@
 **每个样本都覆盖不同的门禁路径。** 只有让门禁真正执行比对，
 才能证明它工作；一个永远 SKIP 的门禁等于不存在。
 
-## 一、四个样本的分工
+## 一、六个样本的分工
 
 | 样本 | 大小 | 覆盖的门禁路径 |
 |---|---|---|
 | `fixtures/` | 15.9 KB | 图片素材、布局、覆盖、素材引用 |
 | `fixtures/gradient/` | 1.7 KB | 渐变节点、渐变像素真实采样 |
 | `fixtures/mask/` | 3.1 KB | 蒙版双分支、蒙版像素采样 |
-| `fixtures/motion/` | 1.7 KB | 动效声明、动效播放、颜色字体 |
+| `fixtures/motion/` | 1.7 KB | 动效声明、动效播放 |
+| `fixtures/typography/` | 3.2 KB | 文字字号字重行高、纯色背景 |
 | `fixtures/multipage/` | 4.3 KB | 四层框架、数据资源、依赖图 |
 
 ## 二、fixtures/（单页图片样本）
@@ -153,7 +154,51 @@ animation: fade 320ms ease-out infinite → animation-infinite
 **两栏表必须有两个固定章节**：`## 已实现的动效` 与 `## 判定不加的动效`。
 缺任一个报 `motion-table-missing-section`。
 
-## 六、fixtures/multipage/（四层框架样本）
+## 六、fixtures/typography/（文字样本）
+
+```text
+fixtures/typography/
+├── frame.json   2072 字节   320×200 画板
+└── index.html   1167 字节
+```
+
+结构：
+
+```text
+type:root    FRAME      320×200
+├ type:title   TEXT      20px / 600 / 行高 28px / rgba(17,17,17,1)
+├ type:body    TEXT      14px / 400 / 行高 20px / rgba(102,102,102,1)
+└ type:panel   RECTANGLE 纯色 rgba(31,124,109,1)
+```
+
+**门禁结果**：
+
+```text
+元素覆盖    PASS 0 / 3
+布局结构    PASS 0 / 1
+渐变蒙版    SKIP 0 / 0
+视觉渲染    PASS 0 / 4
+颜色字体    PASS 0 / 3   1 个纯色 + 2 个文字
+动效声明    SKIP 0 / 0
+动效播放    SKIP 0 / 0
+素材引用    PASS 0 / 0
+```
+
+**覆盖的能力**：字号、字重、行高、文字色、纯色背景、字体可用性降级。
+
+**三个违规分支已逐一验证**：
+
+```text
+font-size: 24px（设计稿 20px）      → font-size-mismatch
+color: rgba(255,0,0,1)              → text-color-mismatch
+background: rgba(0,0,0,1)           → color-mismatch
+```
+
+**字体缺失的处理**：本机无 `PingFang SC`，门禁判为
+`font-family-missing-with-fallback` 并单列，不计入 FAIL（R-8.16.6）。
+要 100% 还原需提供 web font。
+
+## 七、fixtures/multipage/（四层框架样本）
 
 ```text
 fixtures/multipage/
@@ -197,7 +242,7 @@ pages/*.html → styles/pages.css → components.css → base.css → tokens.css
 **覆盖的能力**：四层划分、层依赖方向、类名前缀、重复声明块、可变容器高度、
 状态覆盖、资源分流。
 
-## 七、为什么用手工样本
+## 八、为什么用手工样本
 
 真实设计稿的样本都太大：
 
@@ -217,7 +262,7 @@ pages/*.html → styles/pages.css → components.css → base.css → tokens.css
 
 CI 跑固定样本证明门禁没坏，本地跑真实稿证明门禁够用。两者都要。
 
-## 八、新增样本的要求
+## 九、新增样本的要求
 
 新增 fixture 时：
 
@@ -235,7 +280,7 @@ CI 跑固定样本证明门禁没坏，本地跑真实稿证明门禁够用。�
    CI 环境无凭据，样本必须自包含
 ```
 
-## 九、CI 里的样本使用
+## 十、CI 里的样本使用
 
 ```text
 固定样本门禁 job
@@ -251,6 +296,7 @@ CI 跑固定样本证明门禁没坏，本地跑真实稿证明门禁够用。�
   渐变像素（蒙版样本）                        fixtures/mask
   动效播放（动效样本）                        fixtures/motion
   颜色字体（动效样本）                        fixtures/motion
+  颜色字体（文字样本）                        fixtures/typography
 
 框架层门禁 job
   框架分层 / 数据资源 / 素材引用 / 依赖图        fixtures/multipage
