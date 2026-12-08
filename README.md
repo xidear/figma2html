@@ -7,16 +7,21 @@
 
 ## 两个版本
 
-| Skill | 用途 | 规则 | 脚本 | 产出 |
+每个版本有两个等价名字，任选其一调用。
+
+| 定位 | 名字 | 规则 | 脚本 | 产出 |
 |---|---|---|---|---|
-| **`figma2frame`** | 转换**单个页面** | 314 条 | 15 个 | 一个画板 → 一份 HTML + 一份素材目录 |
-| **`figma2html`** | **整体转换**多个页面 | 338 条 | 20 个 | 多页 + 四层框架（tokens / base / components / pages） |
+| **单页面**（不带框架思维） | `figma2page` 或 `figma2frame` | 318 条 | 16 个 | 一个画板 → 一份 HTML + 一份素材目录 |
+| **全站**（带框架思维） | `figma2sites` 或 `figma2html` | 340 条 | 21 个 | 多页 + 四层框架（tokens / base / components / pages） |
 
-**怎么选**：只转一个画板、不需要共享组件与全局 CSS → `figma2frame`。
-要把整个设计稿的几十个页面一起转、需要统一头部 / tabBar / 金刚区 / 全局样式 → `figma2html`。
+**怎么选**：只转一个画板、不需要共享组件与全局 CSS → `figma2page`。
+要把整个设计稿的几十个页面一起转、需要统一头部 / tabBar / 金刚区 / 全局样式 → `figma2sites`。
 
-两个版本共享同一套还原层规则与 8 类还原门禁。`figma2html` 额外包含框架分层、
+两个版本共享同一套还原层规则与 8 类还原门禁。全站版额外包含框架分层、
 数据与资源分流、依赖图、像素级回归 4 类规则与 2 个框架门禁。
+
+`figma2page` 与 `figma2frame` 内容完全相同，`figma2sites` 与 `figma2html` 内容完全相同。
+保留两个名字只为方便记忆与调用，规则与门禁逐字一致。
 
 ## 核心主张
 
@@ -75,9 +80,11 @@
 
 ## 目录结构
 
+四个目录，两两内容相同：单页面版为 `figma2page` / `figma2frame`，全站版为 `figma2sites` / `figma2html`。
+
 ```
 skills/
-├── figma2frame/              单页版（314 条规则，15 个脚本）
+├── figma2page/                单页面版（318 条规则，16 个脚本）
 │   ├── SKILL.md
 │   ├── USAGE.md
 │   ├── scripts/
@@ -101,19 +108,24 @@ skills/
 │       ├── download-assets.mjs
 │       └── rewrite-asset-refs.mjs
 │
-└── figma2html/               完整版（338 条规则，20 个脚本）
-    ├── SKILL.md
-    ├── USAGE.md
-    ├── scripts/              单页版全部 15 个，另加 5 个框架层
-    │   ├── verify-framework-layers.mjs      四层分层 / 类名前缀 / 重复声明块
-    │   ├── verify-data-and-resources.mjs    数据标注 / 资源分流 / 状态覆盖
-    │   ├── generate-dependency-graph.mjs    依赖图（text / mermaid / json）
-    │   ├── verify-frozen-snapshot.mjs       冻结基线 SHA256 校验
-    │   └── （其余 15 个与单页版相同）
-    └── reference/
-        ├── render-figma-html.mjs
-        ├── download-assets.mjs
-        └── rewrite-asset-refs.mjs
+├── figma2frame/               与 figma2page 内容完全相同
+│
+├── figma2sites/               全站版（340 条规则，21 个脚本）
+│   ├── SKILL.md
+│   ├── USAGE.md
+│   ├── scripts/               单页面版全部 16 个，另加 5 个框架层
+│   │   ├── verify-framework-layers.mjs      四层分层 / 类名前缀 / 重复声明块
+│   │   ├── verify-data-and-resources.mjs    数据标注 / 资源分流 / 状态覆盖
+│   │   ├── generate-dependency-graph.mjs    依赖图（text / mermaid / json）
+│   │   ├── verify-frozen-snapshot.mjs       冻结基线 SHA256 校验
+│   │   ├── verify-version-parity.mjs        跨版本条款与脚本漂移检查
+│   │   └── （其余 16 个与单页面版相同）
+│   └── reference/
+│       ├── render-figma-html.mjs
+│       ├── download-assets.mjs
+│       └── rewrite-asset-refs.mjs
+│
+└── figma2html/                与 figma2sites 内容完全相同
 ```
 
 ## 使用方式
