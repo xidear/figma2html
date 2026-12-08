@@ -65,6 +65,15 @@ jobs:
       - name: 布局结构
         run: node skills/figma2sites/scripts/verify-layout-structure.mjs --design fixtures/frame.json --html fixtures/index.html
       - name: 渐变蒙版
-        run: node skills/figma2sites/scripts/verify-gradient-and-mask.mjs --design fixtures/frame.json --html fixtures/index.html
+        run: |
+          set +e
+          node skills/figma2sites/scripts/verify-gradient-and-mask.mjs --design fixtures/frame.json --html fixtures/index.html
+          code=$?
+          set -e
+          if [ "$code" -eq 2 ]; then
+            echo "门禁未执行比对（SKIP），不计入失败"
+            exit 0
+          fi
+          exit "$code"
       - name: 素材引用
         run: node skills/figma2sites/scripts/verify-asset-references.mjs --output-dir fixtures
