@@ -2680,7 +2680,7 @@ send(method, params, timeoutMilliseconds)
 > 实测：33 份 verify.md 的第 7 节全部保留「待填」，这是正确状态。
 > 第 1～6 节已全自动或按数据推导，第 7 节是唯一必须人工填的节。
 
-**R-12.8.18** verify.md 第 3 节必须纳入**全部 8 个门禁**，不许只跑一部分。清单固定：
+**R-12.8.18** verify.md 第 3 节必须纳入**全部门禁**，不许只跑一部分。清单固定：
 
 ```
 ① 元素覆盖  verify-node-coverage.mjs        R-8.12
@@ -2691,13 +2691,18 @@ send(method, params, timeoutMilliseconds)
 ⑥ 动效声明  verify-motion.mjs               R-6.9   需 decisions.md
 ⑦ 渐变像素  verify-gradient-pixels.mjs      R-8.18  需 CDP
 ⑧ 动效播放  verify-motion-playback.mjs      R-8.19  需 CDP
+⑨ 素材引用  verify-asset-references.mjs     R-8.14.7
+⑩ 框架分层  verify-framework-layers.mjs     R-7.19  仅全站版
+⑪ 数据资源  verify-data-and-resources.mjs   R-7.20  仅全站版
 ```
+
+全站版跑 11 个，单页面版跑 9 个（前九个）。
 
 第 4 节「分母定义」必须**按实际门禁数动态生成**，不许写死。
 
-> 实测：扩到 8 个门禁后，`frame-1865-6807` 第 3 节列出 8 行，
-> 第 4 节分母自动写「本次涉及 8 个门禁条款（R-8.12、R-8.13、R-8.11、R-8.14、R-8.16、R-6.9、R-8.18、R-8.19）」。
-> 33 份 verify.md 全部 8 个门禁跑完，0 失败。
+> 实测：扩到 11 个门禁后，`frame-226-1535` 第 3 节列出 11 行，
+> 输出「门禁通过: 9 / 9（另有 2 个跳过，不计入分母，见 R-8.17.2）」，
+> 跳过的是渐变像素（无渐变容器）与框架分层（单页产出）。
 
 ---
 
