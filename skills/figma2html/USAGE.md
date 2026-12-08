@@ -1,4 +1,12 @@
-# figma-serenecare 使用说明
+# figma2html 使用说明
+
+**全站版**：多个 Figma 页面 → 四层框架产出（tokens / base / components / pages）。
+
+带框架思维，抽共享组件与全局 CSS。
+
+`figma2html` 与 `figma2sites` 内容完全相同，任选其一调用。
+
+只转单个画板、不需要共享组件时，用 `figma2page`（别名 `figma2frame`）。
 
 ## 一、调用方式（三种，任选）
 
@@ -7,7 +15,7 @@
 直接说需求，DSH 会自动加载这个 skill：
 
 ```
-用 figma-serenecare 把 <Figma 链接> 落地成 HTML
+用 figma2html 把 <Figma 链接> 整站落地成框架产出
 ```
 
 或更简单：
@@ -16,17 +24,17 @@
 落地这个设计稿：https://www.figma.com/design/<fileKey>/<name>?node-id=<nodeId>
 ```
 
-触发词：`figma-serenecare`、`落地设计稿`、`Figma 转 HTML`、`设计稿还原`。
+触发词：`figma2html`、`figma2sites`、`整站落地`、`Figma 转 HTML`、`设计稿还原`。
 
 ### 方式 2：在 Cursor 里
 
-`@figma-serenecare` 或直接描述任务，Cursor 会按 `.cursor/skills/` 下的规则执行。
+`@figma2html` 或直接描述任务，Cursor 会按 `.cursor/skills/` 下的规则执行。
 
 ### 方式 3：直接跑门禁脚本（不经过 AI）
 
 ```powershell
 $node = 'C:\Users\admin\AppData\Local\hermes\node\node.exe'
-$skill = 'C:\Users\admin\.dsh\skills\figma-serenecare'
+$skill = 'C:\Users\admin\.dsh\skills\figma2html'
 
 # 单条门禁
 & $node "$skill\scripts\verify-node-coverage.mjs" --design node.json --html index.html
@@ -44,11 +52,11 @@ $skill = 'C:\Users\admin\.dsh\skills\figma-serenecare'
 
 | 位置 | 路径 | 用途 |
 |---|---|---|
-| DSH | `C:\Users\admin\.dsh\skills\figma-serenecare\` | DSH 会话自动加载 |
-| Cursor | `D:\works\ymy\.cursor\skills\figma-serenecare\` | Cursor 会话自动加载 |
-| 开源 | `https://github.com/xidear/figma2html` | 公开分享 |
-| v1 冻结 | `D:\works\ymy\.cursor\skills\figma-serenecare-v1-fidelity\` | 像素还原基线 |
-| v2 冻结 | `D:\works\ymy\.cursor\skills\figma-serenecare-v2-framework\` | 框架分层基线 |
+| DSH | `C:\Users\admin\.dsh\skills\figma2html\` | DSH 会话自动加载 |
+| DSH 别名 | `C:\Users\admin\.dsh\skills\figma2sites\` | 内容相同 |
+| Cursor | `D:\works\ymy\.cursor\skills\figma2html\` | Cursor 会话自动加载 |
+| Cursor 别名 | `D:\works\ymy\.cursor\skills\figma2sites\` | 内容相同 |
+| 开源 | `https://github.com/xidear/figma2html/tree/main/skills/figma2html` | 公开分享 |
 
 ## 三、前置条件
 
@@ -84,7 +92,7 @@ $env:FIGMA_TOKEN = 'figd_xxx'
   --headless=new --disable-gpu about:blank
 ```
 
-## 四、20 个脚本速查
+## 四、21 个脚本速查
 
 ### 还原层门禁（8 个）
 
@@ -191,9 +199,9 @@ $env:FIGMA_TOKEN = 'figd_xxx'
 ## 七、当前版本
 
 ```text
-规则:     338 条
-脚本:     20 个
+规则:     340 条
+脚本:     21 个
 门禁:     10 个（8 还原 + 2 框架）
-自检:     PASS 0 / 358
-实测基线: 220 张真实稿 × 8 门禁 = 1760 次判定，1759 PASS
+自检:     PASS 0 / 361
+实测基线: 286 张真实稿 × 10 门禁 = 2860 次判定，覆盖 199 个画板名称（100%）
 ```

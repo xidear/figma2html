@@ -1,26 +1,28 @@
-# figma2frame 使用说明
+# figma2page 使用说明
 
-**单页版**：一个 Figma 画板 → 一份 HTML + 一份素材目录。
+**单页面版**：一个 Figma 画板 → 一份 HTML + 一份素材目录。
 
-不做框架分层，不抽共享组件。只保证这一页与设计稿逐像素一致。
+不带框架思维，不抽共享组件。只保证这一页与设计稿逐像素一致。
 
-要多页整体转换、需要共享头部 / tabBar / 全局 CSS 时，用 `figma2html`。
+`figma2page` 与 `figma2frame` 内容完全相同，任选其一调用。
+
+要多页整体转换、需要共享头部 / tabBar / 全局 CSS 时，用 `figma2sites`（别名 `figma2html`）。
 
 ## 一、调用方式
 
 ### 方式 1：在会话里说一句话（推荐）
 
 ```
-用 figma2frame 转这个画板：https://www.figma.com/design/<fileKey>/<name>?node-id=<nodeId>
+用 figma2page 转这个画板：https://www.figma.com/design/<fileKey>/<name>?node-id=<nodeId>
 ```
 
-触发词：`figma2frame`、`转这个画板`、`单页还原`、`设计稿转 HTML`。
+触发词：`figma2page`、`figma2frame`、`转这个画板`、`单页还原`、`设计稿转 HTML`。
 
 ### 方式 2：直接跑脚本
 
 ```powershell
 $node  = 'C:\Users\admin\AppData\Local\hermes\node\node.exe'
-$skill = 'C:\Users\admin\.dsh\skills\figma2frame'
+$skill = 'C:\Users\admin\.dsh\skills\figma2page'
 
 & $node "$skill\scripts\generate-verify-md.mjs" `
   --design node.json `
@@ -33,9 +35,11 @@ $skill = 'C:\Users\admin\.dsh\skills\figma2frame'
 
 | 位置 | 路径 |
 |---|---|
-| DSH | `C:\Users\admin\.dsh\skills\figma2frame\` |
-| Cursor | `D:\works\ymy\.cursor\skills\figma2frame\` |
-| 开源 | `https://github.com/xidear/figma2html/tree/main/skills/figma2frame` |
+| DSH | `C:\Users\admin\.dsh\skills\figma2page\` |
+| DSH 别名 | `C:\Users\admin\.dsh\skills\figma2frame\`（内容相同） |
+| Cursor | `D:\works\ymy\.cursor\skills\figma2page\` |
+| Cursor 别名 | `D:\works\ymy\.cursor\skills\figma2frame\`（内容相同） |
+| 开源 | `https://github.com/xidear/figma2html/tree/main/skills/figma2page` |
 
 ## 三、前置条件
 
@@ -135,7 +139,7 @@ run-cross-validation.mjs --samples <样本目录> --outputs <产物目录>
 
 ```powershell
 $node  = 'C:\Users\admin\AppData\Local\hermes\node\node.exe'
-$skill = 'C:\Users\admin\.dsh\skills\figma2frame'
+$skill = 'C:\Users\admin\.dsh\skills\figma2page'
 $env:FIGMA_TOKEN = 'figd_xxx'
 
 # 1. 拉设计稿节点数据（调 Figma API）
@@ -168,19 +172,20 @@ $env:FIGMA_TOKEN = 'figd_xxx'
 ## 八、当前版本
 
 ```text
-规则:     314 条
-脚本:     15 个（8 门禁 + 7 工具）
+规则:     318 条
+脚本:     16 个（8 门禁 + 8 工具）
 门禁:     8 类还原门禁
-自检:     PASS 0 / 330
-实测基线: 220 张真实稿 × 8 门禁 = 1760 次判定，1759 PASS，1 FAIL（Figma API 限制）
+自检:     PASS 0 / 334
+实测基线: 286 张真实稿 × 8 门禁 = 2288 次判定，覆盖 199 个画板名称（100%）
 ```
 
-## 九、与 figma2html 的区别
+## 九、与全站版的区别
 
-| 项 | figma2frame | figma2html |
+| 项 | figma2page（单页面） | figma2sites（全站） |
 |---|---|---|
-| 规则 | 314 条 | 338 条 |
-| 脚本 | 15 个 | 20 个 |
+| 别名 | `figma2frame` | `figma2html` |
+| 规则 | 318 条 | 340 条 |
+| 脚本 | 16 个 | 21 个 |
 | 还原门禁 | 8 类 | 8 类（相同） |
 | 框架门禁 | 无 | 2 类 |
 | 四层分层 | 无 | tokens / base / components / pages |
@@ -188,4 +193,4 @@ $env:FIGMA_TOKEN = 'figd_xxx'
 | 依赖图 | 无 | 有 |
 | 产出 | 一份 HTML + 一份素材 | 多页 + 四层框架 |
 
-**选型**：一个画板 → `figma2frame`。一批画板、需要共享组件 → `figma2html`。
+**选型**：一个画板 → `figma2page`。一批画板、需要共享组件 → `figma2sites`。
