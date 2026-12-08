@@ -1533,6 +1533,37 @@ json     机器读：nodes[] 含 path / layer / bytes / imports / referencedBy�
 > 把同一缺失登记后 → PASS。
 > 全量 286 张：**286 PASS / 0 FAIL / 0 SKIP / 0 ERR**。
 
+**R-8.20** 打开产物的 URL **必须用 `pathToFileURL(path.resolve(...))` 构造**，
+不许用字符串拼接加 `file:///` 前缀。
+
+```
+正确：pathToFileURL(path.resolve(htmlPath)).href
+     → file:///D:/works/.../fixtures/index.html
+错误：'file:///' + htmlPath.replace(/\\/g, '/')
+     → file:///fixtures/index.html     相对路径时指向文件系统根
+```
+
+理由：相对路径、Windows 盘符、UNC 路径三种情况字符串拼接都会错。
+`pathToFileURL` 是 Node 标准库的跨平台实现，三种情况都对。
+
+判据：`verify-path-resolution.mjs --skill-dir <skill 目录>` 必须 PASS，检查三项：
+
+```
+① 手写 file:// 前缀        源码里出现 file:// 但同一行没有 pathToFileURL
+② Page.navigate 无绝对 URL 调了导航但没用 pathToFileURL(path.resolve(...))
+③ 相对路径构造实测          用 fixtures/sample.html 实测，结果必须以 file:/// 开头且保留相对路径
+```
+
+> 真实反例：4 个浏览器门禁原先都写 `'file:///' + htmlPath.replace(/\\/g, '/')`。
+> 本地传绝对路径时正常，CI 传相对路径 `fixtures/index.html` 时得到
+> `file:///fixtures/index.html`，页面永远加载不出来，
+> 轮询 20 秒后报 `页面求值失败（超时） 最后一次 probe="waiting"`。
+> 修正后同一命令输出 `可见节点 2/2，根节点尺寸 37x41 与设计一致`。
+>
+> 门禁实测两个场景：
+> 手写 `file:///` 前缀 → 同时报 `manual-file-url` 与 `navigate-without-absolute-url`；
+> 正确写法 → `PASS 0 / 3`。
+
 ### 8.11 颜色与字体门禁
 
 **R-8.16** 视觉门禁只测几何（尺寸/位置/溢出）不够，必须另测**颜色与字体**：
@@ -2812,6 +2843,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-page-css-discipline.mjs` | R-14.4、R-14.5 | `--src <页面源码目录>` | 页面级圆角 / 全局背景 / `!important` 视觉属性 |
 | `verify-visual-render.mjs` | R-8.14、R-8.14.1～5 | `--design <节点JSON>` `--html <产物HTML>` `[--cdp <CDP_ENDPOINT>]` | 根尺寸 / 破图 / 溢出 / 同级重叠 |
 | `verify-asset-references.mjs` | R-8.14.7 | `--output-dir <产出目录>` `[--verbose]` | 本地引用完整性（每条 src/href 是否解析到真实文件） |
+| `verify-path-resolution.mjs` | R-8.20 | `[--skill-dir <目录>]` | 路径解析（禁止手写 file:// 前缀，导航必须用 pathToFileURL） |
 | `verify-color-and-typography.mjs` | R-8.16、R-8.16.1～6、R-12.8.14、R-12.8.15 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` `[--color-tolerance 3]` `[--size-tolerance 1]` `[--json]` `[--json-output <路径>]` | 纯色 / 文字色 / 字号 / 字重 / 行高 / 字体可用性 / 四元组记录 |
 | `verify-motion.mjs` | R-6.9、R-6.9.1～4、R-6.7 | `--html <产物HTML>` `[--decisions <decisions.md>]` `[--design <节点JSON>]` | 布局属性过渡 / transition all / 未定义动画 / JS 逐帧 / 两栏表 |
 | `verify-motion-playback.mjs` | R-8.19、R-8.19.1～4 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` | 零时长 / linear 缓动 / 动布局属性 / 无限循环 / 无视觉变化 |

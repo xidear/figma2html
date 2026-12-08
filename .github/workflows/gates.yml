@@ -23,6 +23,8 @@ jobs:
         run: node skills/${{ matrix.skill }}/scripts/verify-skill-integrity.mjs --skill skills/${{ matrix.skill }}/SKILL.md
       - name: 可移植性
         run: node skills/${{ matrix.skill }}/scripts/verify-portability.mjs
+      - name: 路径解析
+        run: node skills/${{ matrix.skill }}/scripts/verify-path-resolution.mjs --skill-dir skills/${{ matrix.skill }}
 
   figma-readonly:
     name: Figma 只读审计
