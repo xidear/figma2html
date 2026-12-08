@@ -1,0 +1,132 @@
+{
+ "generatedAt": "2026-12-08T11:30:14.548Z",
+ "samples": 286,
+ "gateCount": 11,
+ "summary": {
+  "PASS": 2477,
+  "FAIL": 1,
+  "SKIP": 668,
+  "ERROR": 0,
+  "checks": 73355
+ },
+ "gates": [
+  {
+   "name": "元素覆盖",
+   "script": "verify-node-coverage.mjs",
+   "PASS": 285,
+   "FAIL": 0,
+   "SKIP": 1,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 24662
+  },
+  {
+   "name": "布局结构",
+   "script": "verify-layout-structure.mjs",
+   "PASS": 286,
+   "FAIL": 0,
+   "SKIP": 0,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 5127
+  },
+  {
+   "name": "渐变蒙版",
+   "script": "verify-gradient-and-mask.mjs",
+   "PASS": 233,
+   "FAIL": 0,
+   "SKIP": 53,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 1462
+  },
+  {
+   "name": "视觉渲染",
+   "script": "verify-visual-render.mjs",
+   "PASS": 285,
+   "FAIL": 1,
+   "SKIP": 0,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 23640
+  },
+  {
+   "name": "颜色字体",
+   "script": "verify-color-and-typography.mjs",
+   "PASS": 237,
+   "FAIL": 0,
+   "SKIP": 49,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 6545
+  },
+  {
+   "name": "动效声明",
+   "script": "verify-motion.mjs",
+   "PASS": 286,
+   "FAIL": 0,
+   "SKIP": 0,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 5662
+  },
+  {
+   "name": "渐变像素",
+   "script": "verify-gradient-pixels.mjs",
+   "PASS": 17,
+   "FAIL": 0,
+   "SKIP": 269,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 85
+  },
+  {
+   "name": "动效播放",
+   "script": "verify-motion-playback.mjs",
+   "PASS": 286,
+   "FAIL": 0,
+   "SKIP": 0,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 325
+  },
+  {
+   "name": "素材引用",
+   "script": "verify-asset-references.mjs",
+   "PASS": 286,
+   "FAIL": 0,
+   "SKIP": 0,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 4191
+  },
+  {
+   "name": "框架分层",
+   "script": "verify-framework-layers.mjs",
+   "PASS": 0,
+   "FAIL": 0,
+   "SKIP": 286,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 0
+  },
+  {
+   "name": "数据资源",
+   "script": "verify-data-and-resources.mjs",
+   "PASS": 276,
+   "FAIL": 0,
+   "SKIP": 10,
+   "ERROR": 0,
+   "MISSING": 0,
+   "total": 1656
+  }
+ ],
+ "failures": [
+  {
+   "sample": "frame-2519-10598",
+   "gate": "视觉渲染",
+   "status": "FAIL",
+   "failCount": 2
+  }
+ ]
+}
