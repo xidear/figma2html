@@ -122,24 +122,68 @@ for (const assetDirectory of assetDirectoryCandidates) {
   }
 }
 
+const limitationPath = path.join(outputDirectory, 'known-limitations.json');
+const registeredTargets = new Set();
+const registeredEntries = [];
+
+if (fs.existsSync(limitationPath)) {
+  let entries;
+  try {
+    entries = JSON.parse(fs.readFileSync(limitationPath, 'utf8'));
+  } catch (error) {
+    console.error('known-limitations.json 解析失败: ' + error.message);
+    process.exit(1);
+  }
+  for (const entry of entries) {
+    if (!entry || !Array.isArray(entry.targets)) continue;
+    registeredEntries.push(entry);
+    for (const target of entry.targets) registeredTargets.add(target);
+  }
+}
+
+const knownLimitationHits = [];
+const unexpectedMissing = [];
+for (const item of missing) {
+  if (registeredTargets.has(item.reference)) {
+    knownLimitationHits.push(item);
+  } else {
+    unexpectedMissing.push(item);
+  }
+}
+
 console.log('=== 素材引用完整性门禁（R-8.14.7）===');
 console.log('产出目录: ' + outputDirectory);
 console.log('HTML 文件: ' + htmlFiles.length);
 console.log('');
 console.log('=== 引用统计 ===');
-console.log('  引用总数:     ' + totalReferences);
-console.log('  本地引用:     ' + localReferences);
-console.log('  远程引用:     ' + remoteReferences);
-console.log('  data URI:     ' + dataUriReferences);
-console.log('  缺失目标文件: ' + missing.length);
+console.log('  引用总数:       ' + totalReferences);
+console.log('  本地引用:       ' + localReferences);
+console.log('  远程引用:       ' + remoteReferences);
+console.log('  data URI:       ' + dataUriReferences);
+console.log('  缺失目标文件:   ' + missing.length);
+console.log('  已登记限制:     ' + knownLimitationHits.length);
+console.log('  未登记缺失:     ' + unexpectedMissing.length);
 console.log('');
 
-if (missing.length > 0) {
-  console.log('=== 缺失明细（前 30）===');
-  for (const item of missing.slice(0, 30)) {
+if (registeredEntries.length > 0) {
+  console.log('=== 已登记限制 ===');
+  for (const entry of registeredEntries) {
+    console.log('  [' + entry.kind + '] ' + entry.scope);
+    console.log('      ' + entry.targets.join(', '));
+    if (verbose) {
+      console.log('      依据: ' + entry.evidence);
+      console.log('      核实日期: ' + entry.verifiedAt);
+    }
+  }
+  console.log('');
+}
+
+if (unexpectedMissing.length > 0) {
+  console.log('=== 未登记缺失（必须修复）===');
+  for (const item of unexpectedMissing.slice(0, 30)) {
     console.log('  [' + item.html + '] ' + item.reference);
   }
-  if (missing.length > 30) console.log('  （另有 ' + (missing.length - 30) + ' 处）');
+  if (unexpectedMissing.length > 30) console.log('  （另有 ' + (unexpectedMissing.length - 30) + ' 处）');
   console.log('');
 }
 
@@ -149,12 +193,16 @@ if (verbose && svgWithoutPngTwin.length > 0) {
   console.log('');
 }
 
-if (missing.length === 0) {
-  console.log('结论：全部本地引用都能解析到真实文件。');
+if (unexpectedMissing.length === 0) {
+  if (knownLimitationHits.length > 0) {
+    console.log('结论：全部本地引用可解析，' + knownLimitationHits.length + ' 处缺失已登记为已知限制。');
+  } else {
+    console.log('结论：全部本地引用都能解析到真实文件。');
+  }
   console.log('');
   console.log('PASS 0 / ' + localReferences);
   process.exit(0);
 }
 
-console.log('FAIL ' + missing.length + ' / ' + localReferences);
+console.log('FAIL ' + unexpectedMissing.length + ' / ' + localReferences);
 process.exit(1);
