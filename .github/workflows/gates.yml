@@ -65,15 +65,38 @@ jobs:
       - name: 布局结构
         run: node skills/figma2sites/scripts/verify-layout-structure.mjs --design fixtures/frame.json --html fixtures/index.html
       - name: 渐变蒙版
-        run: |
-          set +e
-          node skills/figma2sites/scripts/verify-gradient-and-mask.mjs --design fixtures/frame.json --html fixtures/index.html
-          code=$?
-          set -e
-          if [ "$code" -eq 2 ]; then
-            echo "门禁未执行比对（SKIP），不计入失败"
-            exit 0
-          fi
-          exit "$code"
+        run: node skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-gradient-and-mask.mjs --design fixtures/frame.json --html fixtures/index.html
       - name: 素材引用
         run: node skills/figma2sites/scripts/verify-asset-references.mjs --output-dir fixtures
+
+  browser-gates:
+    name: 浏览器门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 启动 headless Chrome
+        run: |
+          google-chrome --version
+          google-chrome --headless=new --disable-gpu --no-sandbox \
+            --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-profile \
+            about:blank &
+          for attempt in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9222/json/version > /dev/null; then
+              echo "CDP 就绪（第 ${attempt} 次探测）"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "CDP 启动超时"
+          exit 1
+      - name: 视觉渲染
+        run: node skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-visual-render.mjs --design fixtures/frame.json --html fixtures/index.html --cdp http://127.0.0.1:9222
+      - name: 颜色字体
+        run: node skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-color-and-typography.mjs --design fixtures/frame.json --html fixtures/index.html --cdp http://127.0.0.1:9222
+      - name: 渐变像素
+        run: node skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-gradient-pixels.mjs --design fixtures/frame.json --html fixtures/index.html --cdp http://127.0.0.1:9222
+      - name: 动效播放
+        run: node skills/figma2sites/scripts/run-gate-allowing-skip.sh skills/figma2sites/scripts/verify-motion-playback.mjs --design fixtures/frame.json --html fixtures/index.html --cdp http://127.0.0.1:9222
