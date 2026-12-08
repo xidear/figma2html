@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 
@@ -249,7 +250,7 @@ async function main() {
     await session.send('Page.enable');
     await session.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
 
-    const fileUrl = 'file:///' + htmlPath.replace(/\\/g, '/');
+    const fileUrl = pathToFileURL(path.resolve(htmlPath)).href;
     await session.send('Page.navigate', { url: fileUrl });
 
     let payload = null;
@@ -259,12 +260,17 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 500));
       try {
         const probe = await session.send('Runtime.evaluate', {
-          expression: `(document.readyState === 'complete' && document.querySelector('[data-id]')) ? 'ready' : 'waiting'`,
+          expression: `JSON.stringify({
+            verdict: (document.readyState === 'complete' && document.querySelector('[data-id]')) ? 'ready' : 'waiting',
+            readyState: document.readyState,
+            href: location.href,
+            dataIdCount: document.querySelectorAll('[data-id]').length
+          })`,
           returnByValue: true
         });
-        lastProbe = JSON.stringify(probe);
-        const state = probe && probe.result ? probe.result.value : undefined;
-        if (state !== 'ready') continue;
+        lastProbe = probe && probe.result ? probe.result.value : JSON.stringify(probe);
+        const probeState = probe && probe.result && typeof probe.result.value === 'string' ? JSON.parse(probe.result.value) : null;
+        if (!probeState || probeState.verdict !== 'ready') continue;
 
         const evaluation = await session.send('Runtime.evaluate', { expression: evaluateExpression, returnByValue: true, awaitPromise: true });
         const candidate = evaluation && evaluation.result ? evaluation.result.value : undefined;

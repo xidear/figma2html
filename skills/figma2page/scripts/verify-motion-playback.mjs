@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 
@@ -192,7 +193,7 @@ async function main() {
       mobile: false
     });
 
-    const fileUrl = 'file:///' + htmlPath.replace(/\\/g, '/');
+    const fileUrl = pathToFileURL(path.resolve(htmlPath)).href;
     await session.send('Page.navigate', { url: fileUrl });
 
     let ready = false;

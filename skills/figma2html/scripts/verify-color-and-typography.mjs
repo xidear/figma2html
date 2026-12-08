@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 
@@ -278,7 +279,7 @@ async function main() {
     await session.send('Page.enable');
     await session.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
 
-    const fileUrl = 'file:///' + htmlPath.replace(/\\/g, '/');
+    const fileUrl = pathToFileURL(path.resolve(htmlPath)).href;
     await session.send('Page.navigate', { url: fileUrl });
 
     let payload = null;
