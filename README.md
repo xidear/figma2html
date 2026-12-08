@@ -1,9 +1,17 @@
 # Figma2HTML
 
+[![gates](https://github.com/xidear/figma2html/actions/workflows/gates.yml/badge.svg)](https://github.com/xidear/figma2html/actions/workflows/gates.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 把 Figma 设计稿落地成**像素级还原**的 HTML/CSS 的通用规则集与可执行门禁。
 
 不是又一个「设计稿转代码」的模板生成器。它解决的是同一个问题的另一面：
 **生成出来的代码，怎么证明它真的和设计稿一样？**
+
+文档：
+
+- [架构说明](docs/architecture.md) — 四层模型与门禁职责边界
+- [门禁参考](docs/gates.md) — 22 个脚本的参数、输出格式与退出码
 
 ## 两个版本
 
