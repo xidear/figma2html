@@ -556,6 +556,81 @@ ratio = normalize((cssAngle - startAngle) / 360)
 
 > 真实反例：三张复杂页对比时，`frame-226-1535` 的右上角仙鹤图被遮没，标题反被树影压住。
 > 第一层根因：`mask-image` 写成简写，浏览器 `computedStyle.maskImage` 返回 `none`，遮罩完全没生效。
+
+**R-4.11.5.1** `mask-image` 的**遮罩源只允许两种写法**，禁止引用外部 `.svg` 文件：
+
+```
+允许：mask-image: linear-gradient(...)        CSS 渐变，参数由 handle 算出
+允许：mask-image: radial-gradient(...)        CSS 径向渐变
+允许：mask-image: url("data:image/svg+xml,...")  内联 data URI
+禁止：mask-image: url("../assets/xxx.svg")    外部 SVG 文件
+禁止：mask-image: url("./xxx.svg")            外部 SVG 文件
+```
+
+理由：外部 SVG 作 CSS 遮罩时，Chrome 对 SVG 根元素的 `display`、`overflow`、
+渐变坐标系解释不一致，实测**整块遮罩计算结果为全透明**，元素直接消失。
+用 CSS 渐变或内联 data URI 才能稳定生效。
+
+> 实测（headless Chrome 158，375×812，同一张位图 + 同一个遮罩形状，四种写法）：
+>
+> | 遮罩源写法 | 渲染结果 |
+> |---|---|
+> | `url("../assets/3b804.svg")`（原 SVG） | **全空白，元素消失** |
+> | `url("../assets/3b804.svg")`（去掉 `display:block`） | **全空白** |
+> | `url("../assets/3b804.svg")`（渐变改纯白） | **全空白** |
+> | `url("../assets/3b804.svg")`（纯白渐变 SVG） | **全空白** |
+> | `linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%)` | **正常渲染** |
+> | `url("data:image/svg+xml,...")` 内联 | **正常渲染** |
+> | `radial-gradient(circle, ...)` | **正常渲染** |
+> | `-webkit-mask-image: linear-gradient(...)` | **正常渲染** |
+>
+> 该 SVG 内容为 375×147 的线性渐变矩形（`#CEFFF6` → 透明）。
+> 四种外部 SVG 变体全部失败，四种 CSS/data URI 写法全部成功。
+> **这是遮罩源写法问题，不是参数问题，也不是 SVG 内容问题。**
+>
+> 真实反例：基准稿 `1865:5890` 的仙鹤背景图，HTML 里 4 个 `<img>` 与
+> `mask-image: url("../assets/3b804.svg")` 都写对了，位置尺寸也对，
+> 但渲染出来是空白。改成 `linear-gradient()` 后正常显示。
+
+**R-4.11.5.2** 从 `get_design_context` 抄 `mask-position` / `mask-size` 时必须**验算坐标系**，
+不许原样照搬。
+
+判据：遮罩的实际覆盖区 = `[mask-position.x, mask-position.x + mask-size.w]`。
+该区间必须**完整覆盖**目标元素 `[0, 元素宽]`。覆盖不全时，未被覆盖的部分会被裁成透明。
+
+```
+验算：position.x <= 0 且 position.x + size.w >= 元素宽
+       position.y <= 0 且 position.y + size.h >= 元素高
+不满足 → Tailwind 的 mask 坐标来自父级坐标系，不能直接用在元素自身
+       → 改为 position: 0 0，size: 元素宽 元素高
+```
+
+**遮罩必须挂在外层容器上，内层图片铺满**，不许把 mask 直接写在 `<img>` 上：
+
+```html
+正确：<div class="art">            ← mask 挂这里，size = 容器尺寸
+        <img src="x.png">          ← position:absolute; inset:0; width:100%; height:100%; object-fit:cover
+      </div>
+错误：<img class="art" src="x.png"> ← mask 直接挂 img，配合大尺寸 mask-size 会整块裁掉
+```
+
+> 实测（headless Chrome 158，元素 156.481×156.481，同一张位图与同一渐变角度）：
+>
+> | mask-size | mask-position | 覆盖区 | 渲染结果 |
+> |---|---|---|---|
+> | 375×147 | -253.002px 69px | x: -253~122（只覆盖 78%） | **极淡，几乎不可见** |
+> | 375×147 | 0px 0px | x: 0~375（全覆盖） | **清晰完整** |
+> | 156.481×156.481 | 0px 0px | x: 0~156.481（全覆盖） | **清晰完整** |
+>
+> 基准稿 `1865:5890` 的仙鹤背景图，Tailwind 原文是
+> `mask-position-[-253.002px_69px] mask-size-[375px_147px]`。
+> 该坐标系以**父级「背景组件」为原点**，直接用在 156.481 的元素上会让遮罩整体左移 253px，
+> 元素右侧 78% 无遮罩。
+> 改为 `mask-size: 156.481px 156.481px; mask-position: 0 0` 后，
+> 顶部背景区暗像素从 1739 升到 **3009**（参考图 2849），背景图完整恢复。
+>
+> 同批验证：`mask-composite: intersect`（Tailwind 的 `mask-intersect`）
+> 对单层遮罩**无影响**，加与不加渲染结果相同。多图层遮罩才需要它。
 > 第二层根因：拆成三个属性后方向反了。实测 alpha 分布 `topLeft=231 / bottomRight=24`，
 > 而设计稿要求右上不透明、左下透明。加 `+ 180` 后方向正确，仙鹤与树影恢复可见，标题不再被遮挡。
 
@@ -2498,6 +2573,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-visual-render.mjs` | R-8.14、R-8.14.1～5 | `--design <节点JSON>` `--html <产物HTML>` `[--cdp <CDP_ENDPOINT>]` | 根尺寸 / 破图 / 溢出 / 同级重叠 |
 | `verify-asset-references.mjs` | R-8.14.7 | `--output-dir <产出目录>` `[--verbose]` | 本地引用完整性（每条 src/href 是否解析到真实文件） |
 | `verify-path-resolution.mjs` | R-8.20 | `[--skill-dir <目录>]` | 路径解析（禁止手写 file:// 前缀，导航必须用 pathToFileURL） |
+| `verify-mask-source.mjs` | R-4.11.5.1、R-4.11.5.2 | `--output-dir <产出目录>` 或 `--html <index.html>` `[--verbose]` | 遮罩源写法（禁止外部 SVG，只允许 CSS 渐变 / 内联 data URI / none） |
 | `run-regression-sweep.mjs` | R-9.5、R-9.8.1 | `--samples <样本目录>` `--outputs <产物目录>` `[--cdp <端点>]` `[--report <报告路径>]` `[--limit <数量>]` | 全量回归扫描（9 门禁 × N 样本，输出分布与失败明细） |
 | `verify-color-and-typography.mjs` | R-8.16、R-8.16.1～6、R-12.8.14、R-12.8.15 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` `[--color-tolerance 3]` `[--size-tolerance 1]` `[--json]` `[--json-output <路径>]` | 纯色 / 文字色 / 字号 / 字重 / 行高 / 字体可用性 / 四元组记录 |
 | `verify-motion.mjs` | R-6.9、R-6.9.1～4、R-6.7 | `--html <产物HTML>` `[--decisions <decisions.md>]` `[--design <节点JSON>]` | 布局属性过渡 / transition all / 未定义动画 / JS 逐帧 / 两栏表 |
