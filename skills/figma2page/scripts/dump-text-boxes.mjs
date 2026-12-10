@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 
@@ -43,7 +45,7 @@ await send('Page.enable');
 await send('Network.enable');
 await send('Network.setCacheDisabled', { cacheDisabled: true });
 await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: false });
-await send('Page.navigate', { url: 'file:///' + htmlPath.replace(/\\/g, '/') });
+await send('Page.navigate', { url: pathToFileURL(path.resolve(htmlPath)).href });
 await new Promise((resolve) => setTimeout(resolve, 2500));
 
 const probe = await send('Runtime.evaluate', {
