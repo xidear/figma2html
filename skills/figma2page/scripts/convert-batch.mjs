@@ -18,19 +18,33 @@ const concurrency = Math.max(1, Number(argOf('--concurrency', '4')));
 const limit = Number(argOf('--limit', '0'));
 const cdpEndpoint = argOf('--cdp', 'http://' + '127.0.0.1' + ':' + '9222');
 const reportPath = argOf('--report', null);
+const figmaFileKey = argOf('--file-key', process.env.FIGMA_FILE_KEY || null);
+const assetScale = argOf('--asset-scale', '3');
 
 if (!samplesDirectory || !outputsDirectory) {
-  console.error('Usage: convert-batch.mjs --samples <样本目录> --outputs <产出目录> [--references <参考图目录>] [--concurrency 4] [--limit 0] [--cdp <端点>] [--report <路径>]');
+  console.error('Usage: convert-batch.mjs --samples <样本目录> --outputs <产出目录> [--references <参考图目录>] [--file-key <Figma文件key>] [--asset-scale 3] [--concurrency 4] [--limit 0] [--cdp <端点>] [--report <路径>]');
+  console.error('  下载素材需同时设置环境变量 FIGMA_TOKEN 与 --file-key。');
   process.exit(1);
 }
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const skillDirectory = path.resolve(scriptDirectory, '..');
 const rendererPath = path.join(skillDirectory, 'reference', 'render-figma-html.mjs');
+const downloaderPath = path.join(skillDirectory, 'reference', 'download-assets.mjs');
 const diagnosePath = path.join(scriptDirectory, 'diagnose.mjs');
 
 if (!fs.existsSync(rendererPath)) {
   console.error('渲染器不存在: ' + rendererPath);
+  process.exit(1);
+}
+
+if (figmaFileKey && !fs.existsSync(downloaderPath)) {
+  console.error('素材下载器不存在: ' + downloaderPath);
+  process.exit(1);
+}
+
+if (figmaFileKey && !process.env.FIGMA_TOKEN) {
+  console.error('设置了 --file-key 但缺少环境变量 FIGMA_TOKEN。');
   process.exit(1);
 }
 
@@ -117,6 +131,26 @@ async function convertOne(sampleFile) {
       detail: (renderResult.stderr || renderResult.stdout).split('\n').slice(-3).join(' ').slice(0, 200),
       elapsedMs: Date.now() - startedAt
     };
+  }
+
+  const requestsPath = path.join(outputDirectory, 'assets', 'asset-requests.json');
+  if (figmaFileKey && fs.existsSync(requestsPath)) {
+    const downloadResult = await runProcess(process.execPath, [
+      downloaderPath,
+      '--requests', requestsPath,
+      '--output', path.join(outputDirectory, 'assets'),
+      '--file-key', figmaFileKey,
+      '--scale', assetScale
+    ], 180000);
+    if (downloadResult.code !== 0) {
+      return {
+        sample: sampleName,
+        stage: 'download',
+        status: 'FAIL',
+        detail: (downloadResult.stderr || downloadResult.stdout).split('\n').slice(-3).join(' ').slice(0, 200),
+        elapsedMs: Date.now() - startedAt
+      };
+    }
   }
 
   const referencePath = referenceDirectory ? path.join(referenceDirectory, sampleName + '.png') : null;
