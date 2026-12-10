@@ -1342,6 +1342,47 @@ json     机器读：nodes[] 含 path / layer / bytes / imports / referencedBy�
 > ② 枚举正则把字段名和值都放在一个捕获组，字段名取到的是整段匹配；
 > ③ 低分辨率判定只看文件绝对大小，18×18 小图标被误报，改为「字节数 / 渲染面积 < 0.02」。
 
+**R-7.22** 「结构」指**代码的组织结构**，不是设计稿的节点结构。二者判定方式完全不同，
+不许混为一谈。
+
+判据：`verify-code-structure.mjs --output-dir <产出目录>` 必须让以下八条全部 PASS：
+
+```
+① 共享抽取        出现 ≥2 次的声明块必须抽成一个共享类，不许各写一份
+② 选择器不跨文件  同一选择器不得在两个 CSS 文件里重复定义
+③ 四层分层        必须有 tokens / base / components / pages 四个文件
+④ 无死类          CSS 定义的类名必须都在 HTML 里被使用
+⑤ 无未定义类      HTML 使用的类名必须都有样式定义
+⑥ 命名有信息量    禁止 .box1 / .div2 / .tmp / .a 这类序号名与无信息名
+⑦ 依赖单向        只允许 pages → components → base → tokens，低层不许引入高层
+⑧ 父子包含        不许把整页拍平成绝对定位，真实包含关系必须体现在 DOM 嵌套上
+```
+
+**这条判据不看设计稿节点数。** 设计稿里 `contents` 类型的包裹层、
+重复列表项的中间节点，本来就不需要一一对应 DOM。
+判「结构」只看代码自身组织得好不好。
+
+**共享抽取的判定方式**：按声明体（`{...}` 内的属性串）分组，同一串出现 ≥2 次即为重复。
+不按选择器名判 —— 名字不同但声明相同，仍是重复。
+
+**父子包含的判定方式**：统计 HTML 里 `position: absolute` 与 `position: relative` 的数量。
+容器元素超过 10 个、绝对定位超过 5 个、相对定位为 0 个，即判定为「全绝对定位拍平」。
+
+> 实测（基准稿 `1865:5890`，375×812「个人中心」）：
+>
+> | 判据 | 修前 | 修后 |
+> |---|---|---|
+> | 共享抽取 | FAIL：2 组重复（`width:100%;height:100%` ×2 处、`opacity:var(--opacity-press)` ×4 处） | PASS：109 声明块 109 唯一 |
+> | 无未定义类 | FAIL：`.c-crane__rot` 只有 `--a` / `--b` 修饰类，无基类 | PASS |
+> | 其余六条 | PASS | PASS |
+>
+> 修法：`opacity: var(--opacity-press)` 抽成 `.c-pressable:active`，
+> 9 个可点击元素加该类；`width:100%;height:100%` 合并到一组选择器；
+> `.c-crane__rot` 补基类（`display:flex` + `flex:none` + 居中）。
+>
+> **重构后逐像素比对与重构前完全一致**（容差 32 下 12798 像素，两者相同），
+> 证明结构改造零视觉影响。这本身就是 R-7.21 要求的像素级回归证据。
+
 ---
 
 ## 8. 验证门禁
@@ -2936,6 +2977,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-portability.mjs` | R-0.1、R-0.2 | 无参数 | 可移植性实证（虚拟项目代入 + 标识符扫描） |
 | `verify-frozen-snapshot.mjs` | R-13.1、R-13.2 | `[<冻结目录>]` | 冻结副本完整性（逐文件 SHA256 比对） |
 | `verify-framework-layers.mjs` | R-7.7、R-7.8、R-7.8.1、R-7.9、R-7.11、R-7.17、R-7.19 | `--output-dir <产出目录>` `[--verbose]` | 四层分层 / 层依赖方向 / 类名前缀 / 重复结构 / 重复声明块 / 固定高度 / 内联样式 |
+| `verify-code-structure.mjs` | R-7.22 | `--output-dir <产出目录>` `[--verbose]` | 代码组织结构八条（共享抽取 / 选择器唯一 / 四层分层 / 无死类 / 无未定义类 / 命名 / 依赖单向 / 父子包含） |
 | `verify-data-and-resources.mjs` | R-7.13、R-7.14、R-7.15、R-7.16 | `--output-dir <产出目录>` `[--delivery <交付说明.md>]` `[--verbose]` | 数据标注 / 硬编码后端值 / 前端区划与枚举 / 必填提示 / 状态覆盖 / 资源分流与画质 |
 | `generate-dependency-graph.mjs` | R-7.18、R-7.18.1 | `--output-dir <产出目录>` `[--format text\|mermaid\|json]` | 文件清单 + 依赖图 + 反向依赖检查 + 孤立节点 |
 | `verify-version-parity.mjs` | R-13.6 | `--full <完整版目录>` `--frame <单页版目录>` | 跨版本条款漂移 / 脚本漂移 / 框架脚本泄漏 |

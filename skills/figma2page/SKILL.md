@@ -1092,6 +1092,47 @@ ratio = normalize((cssAngle - startAngle) / 360)
 > ④ 刷新原始截图后重测 —— **0 差异**。
 > **根因：对比脚本读的是产物重渲染之前生成的旧截图。**
 
+**R-7.22** 「结构」指**代码的组织结构**，不是设计稿的节点结构。二者判定方式完全不同，
+不许混为一谈。
+
+判据：`verify-code-structure.mjs --output-dir <产出目录>` 必须让以下八条全部 PASS：
+
+```
+① 共享抽取        出现 ≥2 次的声明块必须抽成一个共享类，不许各写一份
+② 选择器不跨文件  同一选择器不得在两个 CSS 文件里重复定义
+③ 四层分层        必须有 tokens / base / components / pages 四个文件
+④ 无死类          CSS 定义的类名必须都在 HTML 里被使用
+⑤ 无未定义类      HTML 使用的类名必须都有样式定义
+⑥ 命名有信息量    禁止 .box1 / .div2 / .tmp / .a 这类序号名与无信息名
+⑦ 依赖单向        只允许 pages → components → base → tokens，低层不许引入高层
+⑧ 父子包含        不许把整页拍平成绝对定位，真实包含关系必须体现在 DOM 嵌套上
+```
+
+**这条判据不看设计稿节点数。** 设计稿里 `contents` 类型的包裹层、
+重复列表项的中间节点，本来就不需要一一对应 DOM。
+判「结构」只看代码自身组织得好不好。
+
+**共享抽取的判定方式**：按声明体（`{...}` 内的属性串）分组，同一串出现 ≥2 次即为重复。
+不按选择器名判 —— 名字不同但声明相同，仍是重复。
+
+**父子包含的判定方式**：统计 HTML 里 `position: absolute` 与 `position: relative` 的数量。
+容器元素超过 10 个、绝对定位超过 5 个、相对定位为 0 个，即判定为「全绝对定位拍平」。
+
+> 实测（基准稿 `1865:5890`，375×812「个人中心」）：
+>
+> | 判据 | 修前 | 修后 |
+> |---|---|---|
+> | 共享抽取 | FAIL：2 组重复（`width:100%;height:100%` ×2 处、`opacity:var(--opacity-press)` ×4 处） | PASS：109 声明块 109 唯一 |
+> | 无未定义类 | FAIL：`.c-crane__rot` 只有 `--a` / `--b` 修饰类，无基类 | PASS |
+> | 其余六条 | PASS | PASS |
+>
+> 修法：`opacity: var(--opacity-press)` 抽成 `.c-pressable:active`，
+> 9 个可点击元素加该类；`width:100%;height:100%` 合并到一组选择器；
+> `.c-crane__rot` 补基类（`display:flex` + `flex:none` + 居中）。
+>
+> **重构后逐像素比对与重构前完全一致**（容差 32 下 12798 像素，两者相同），
+> 证明结构改造零视觉影响。
+
 ---
 
 ## 8. 验证门禁
@@ -2570,6 +2611,7 @@ send(method, params, timeoutMilliseconds)
 | `run-regression-matrix.mjs` | R-9.8.2 | `--samples <样本目录>` | 特征覆盖矩阵 + 未触发清单 |
 | `run-cross-validation.mjs` | R-9.8、R-9.8.2 | `--samples <样本目录>` `--outputs <产物目录>` `[--scripts <脚本目录>]` | 多稿交叉验证矩阵 + 门禁稳定性判定 |
 | `verify-page-css-discipline.mjs` | R-14.4、R-14.5 | `--src <页面源码目录>` | 页面级圆角 / 全局背景 / `!important` 视觉属性 |
+| `verify-code-structure.mjs` | R-7.22 | `--output-dir <产出目录>` `[--verbose]` | 代码组织结构八条（共享抽取 / 选择器唯一 / 四层分层 / 无死类 / 无未定义类 / 命名 / 依赖单向 / 父子包含） |
 | `verify-visual-render.mjs` | R-8.14、R-8.14.1～5 | `--design <节点JSON>` `--html <产物HTML>` `[--cdp <CDP_ENDPOINT>]` | 根尺寸 / 破图 / 溢出 / 同级重叠 |
 | `verify-asset-references.mjs` | R-8.14.7 | `--output-dir <产出目录>` `[--verbose]` | 本地引用完整性（每条 src/href 是否解析到真实文件） |
 | `verify-path-resolution.mjs` | R-8.20 | `[--skill-dir <目录>]` | 路径解析（禁止手写 file:// 前缀，导航必须用 pathToFileURL） |
