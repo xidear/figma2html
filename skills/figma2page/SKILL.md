@@ -1430,6 +1430,44 @@ ratio = normalize((cssAngle - startAngle) / 360)
 > 手写 `file:///` 前缀 → 同时报 `manual-file-url` 与 `navigate-without-absolute-url`；
 > 正确写法 → `PASS 0 / 3`。
 
+**R-8.21** 逐像素比对必须**分离文字区与非文字区**，不许把字体渲染差异算进还原精度。
+
+判据：`verify-pixel-excluding-text.mjs` 的非文字差异率必须 ≤ 2.0%。
+
+```
+① dump-text-boxes.mjs --html <产物> --output <boxes.json>
+   从浏览器取每个文字节点的包围盒（外扩 2px）
+② verify-pixel-excluding-text.mjs \
+     --reference <参考图> --candidate <产物截图> \
+     --text-boxes <boxes.json> --tolerance 32 --max-non-text-rate 2.0
+   分别统计文字区差异与非文字区差异，只用非文字区判定
+```
+
+理由：设计稿用 `PingFang SC`、`YouSheBiaoTiHei` 等字体，本机若无这些字体，
+任何实现都只能回落。字体差异会让逐像素差异虚高，掩盖真正的外观缺陷。
+把两类差异分开统计，才能判断「外观、结构、属性、配色、层级」是否达标。
+
+**文字区的差异仍要报出，只是不计入判定。** 报出是为了让读者知道差在哪。
+
+> 实测（基准稿 `1865:5890`，375×812「个人中心」，28 个文字包围盒）：
+>
+> | 区域 | 差异像素 | 总数 | 比率 |
+> |---|---|---|---|
+> | 文字区 | 9924 | 37642 | 26.36% |
+> | 非文字区 | 2870 | 266858 | **1.08%** |
+>
+> 未分离时整体差异 4.20%，看起来很差。分离后非文字区只有 1.08%，
+> 说明外观、结构、属性、配色全部对齐，4.20% 里的 77.6% 是字体抗锯齿。
+>
+> 文字区差异 26.36% 的来源：本机无 `PingFang SC` 与 `YouSheBiaoTiHei`，
+> 四方参赛产出（含 4KB 的对照 skill 与官方 figma-to-code）都回落到同一字体，
+> 文字区差异四方相同。这是环境限制，不是实现差异。
+>
+> 非文字区剩余 1.08% 集中在 `(358~370, 4~10)`，是仙鹤背景图遮罩渐变的边缘抗锯齿。
+
+**同一判据适用于多方对照**：比较不同实现时，先扣掉字体差异再比，
+否则会得出「都差不多」或「都很差」的错误结论。
+
 ### 8.11 颜色与字体门禁
 
 **R-8.16** 视觉门禁只测几何（尺寸/位置/溢出）不够，必须另测**颜色与字体**：
@@ -2615,6 +2653,8 @@ send(method, params, timeoutMilliseconds)
 | `verify-visual-render.mjs` | R-8.14、R-8.14.1～5 | `--design <节点JSON>` `--html <产物HTML>` `[--cdp <CDP_ENDPOINT>]` | 根尺寸 / 破图 / 溢出 / 同级重叠 |
 | `verify-asset-references.mjs` | R-8.14.7 | `--output-dir <产出目录>` `[--verbose]` | 本地引用完整性（每条 src/href 是否解析到真实文件） |
 | `verify-path-resolution.mjs` | R-8.20 | `[--skill-dir <目录>]` | 路径解析（禁止手写 file:// 前缀，导航必须用 pathToFileURL） |
+| `dump-text-boxes.mjs` | R-8.21 | `--html <index.html>` `--output <boxes.json>` `[--cdp <端点>]` | 导出每个文字节点的包围盒，供像素门禁区分文字区 |
+| `verify-pixel-excluding-text.mjs` | R-8.21 | `--reference <png>` `--candidate <png>` `--text-boxes <json>` `[--tolerance 32]` `[--max-non-text-rate 2.0]` | 分离文字区与非文字区的逐像素比对，只用非文字区判定 |
 | `verify-mask-source.mjs` | R-4.11.5.1、R-4.11.5.2 | `--output-dir <产出目录>` 或 `--html <index.html>` `[--verbose]` | 遮罩源写法（禁止外部 SVG，只允许 CSS 渐变 / 内联 data URI / none） |
 | `run-regression-sweep.mjs` | R-9.5、R-9.8.1 | `--samples <样本目录>` `--outputs <产物目录>` `[--cdp <端点>]` `[--report <报告路径>]` `[--limit <数量>]` | 全量回归扫描（9 门禁 × N 样本，输出分布与失败明细） |
 | `verify-color-and-typography.mjs` | R-8.16、R-8.16.1～6、R-12.8.14、R-12.8.15 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` `[--color-tolerance 3]` `[--size-tolerance 1]` `[--json]` `[--json-output <路径>]` | 纯色 / 文字色 / 字号 / 字重 / 行高 / 字体可用性 / 四元组记录 |
