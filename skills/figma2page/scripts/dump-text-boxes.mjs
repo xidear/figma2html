@@ -64,11 +64,14 @@ const probe = await send('Runtime.evaluate', {
       range.selectNodeContents(node);
       const rect = range.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
+      const fontSize = parseFloat(style.fontSize) || 16;
+      const margin = Math.max(4, Math.ceil(fontSize * 0.5));
       boxes.push({
-        x: Math.floor(rect.left) - 2,
-        y: Math.floor(rect.top) - 2,
-        w: Math.ceil(rect.width) + 4,
-        h: Math.ceil(rect.height) + 4,
+        x: Math.floor(rect.left) - margin,
+        y: Math.floor(rect.top) - margin,
+        w: Math.ceil(rect.width) + margin * 2,
+        h: Math.ceil(rect.height) + margin * 2,
+        fontSize,
         text: text.slice(0, 24)
       });
     }
