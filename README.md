@@ -15,6 +15,7 @@
 - [贡献指南](docs/contributing.md) — 新增规则的完整流程与提交前检查清单
 - [固定样本说明](fixtures/README.md) — 五个样本各覆盖哪些门禁路径
 - [回归记录](docs/regression/README.md) — 286 张真实稿的扫描结果与复现方法
+- [与轻量方案的对比](docs/comparison.md) — 74.9 倍体积换来什么，含四方实测数据
 
 ## 两个版本
 
