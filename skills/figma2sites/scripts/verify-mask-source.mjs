@@ -1,16 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { argOf } from './lib/common.mjs';
 
 const args = process.argv.slice(2);
 
-function argOf(name, fallback) {
-  const index = args.indexOf(name);
-  if (index === -1) return fallback;
-  return args[index + 1];
-}
-
-const outputDirectory = argOf('--output-dir', null);
-const htmlPath = argOf('--html', null);
+const outputDirectory = argOf(args, '--output-dir', null);
+const htmlPath = argOf(args, '--html', null);
 
 if (!outputDirectory && !htmlPath) {
   console.error('Usage: verify-mask-source.mjs --output-dir <产出目录> | --html <index.html> [--verbose]');
