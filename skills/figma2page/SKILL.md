@@ -2224,6 +2224,41 @@ animation              → 必须声明时长，且 ≤ 400ms
 >
 > 同一份信息原先要跑 6 个脚本加人工分析。
 
+**R-9.10** 多稿转换必须走 `convert-batch.mjs`，不许逐稿手工跑。判据：
+
+```
+node scripts/convert-batch.mjs \
+  --samples <样本目录> --outputs <产出目录> \
+  [--references <参考图目录>] [--concurrency 4] [--limit 0] [--report <路径>]
+```
+
+**两阶段执行，顺序不可交换**：
+
+```
+① 并发渲染     纯文件操作，可多进程并行，concurrency 控制
+② 串行诊断     共用同一个 CDP 端点，必须逐稿串行
+```
+
+理由：多个进程同时操作同一个 CDP 页面会互相截屏，
+把 A 稿的截图当成 B 稿的参考，产生假失败。
+
+> 实测（286 张真实稿）：
+>
+> | 模式 | 每稿耗时 | 286 张总耗时 |
+> |---|---|---|
+> | 只渲染（无参考图） | 0.1 秒 | **7.2 秒** |
+> | 渲染 + 像素诊断 | 1.6 秒 | 约 8 分钟 |
+> | 人工逐稿调试 | 40~60 分钟 | 不可能完成 |
+>
+> 两阶段修正前后：5 张样本里 2 张假失败（并发截屏串扰），
+> 改为渲染并发 + 诊断串行后 5/5 通过。
+>
+> 286 张产出 HTML 总字节 5375020，与逐稿手工产出的字节数完全一致，
+> 证明批量路径不改变渲染结果。
+
+**报告必须落盘**：`--report` 输出 JSON，含每稿状态、必修项数、耗时。
+没有报告等于无法核对哪几稿失败。
+
 **R-9.8** 本规则集的目标是「对任意设计稿生成 100% 还原的 HTML」，**不是对某一张稿生成**。
 因此任何一条规则、任何一处修复，都**不许只在一张稿上验证通过就宣布成立**。
 
@@ -2770,6 +2805,7 @@ send(method, params, timeoutMilliseconds)
 | `verify-pixel-excluding-text.mjs` | R-8.21 | `--reference <png>` `--candidate <png>` `--text-boxes <json>` `[--tolerance 32]` `[--max-non-text-rate 2.0]` | 分离文字区与非文字区的逐像素比对，只用非文字区判定 |
 | `verify-mask-source.mjs` | R-4.11.5.1、R-4.11.5.2 | `--output-dir <产出目录>` 或 `--html <index.html>` `[--verbose]` | 遮罩源写法（禁止外部 SVG，只允许 CSS 渐变 / 内联 data URI / none） |
 | `run-regression-sweep.mjs` | R-9.5、R-9.8.1 | `--samples <样本目录>` `--outputs <产物目录>` `[--cdp <端点>]` `[--report <报告路径>]` `[--limit <数量>]` | 全量回归扫描（9 门禁 × N 样本，输出分布与失败明细） |
+| `convert-batch.mjs` | R-9.10 | `--samples <样本目录>` `--outputs <产出目录>` `[--references <参考图目录>]` `[--concurrency 4]` `[--limit 0]` `[--cdp <端点>]` `[--report <路径>]` | 批量转换（并发渲染 + 串行诊断，逐稿状态与耗时） |
 | `verify-color-and-typography.mjs` | R-8.16、R-8.16.1～6、R-12.8.14、R-12.8.15 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` `[--color-tolerance 3]` `[--size-tolerance 1]` `[--json]` `[--json-output <路径>]` | 纯色 / 文字色 / 字号 / 字重 / 行高 / 字体可用性 / 四元组记录 |
 | `verify-motion.mjs` | R-6.9、R-6.9.1～4、R-6.7 | `--html <产物HTML>` `[--decisions <decisions.md>]` `[--design <节点JSON>]` | 布局属性过渡 / transition all / 未定义动画 / JS 逐帧 / 两栏表 |
 | `verify-motion-playback.mjs` | R-8.19、R-8.19.1～4 | `--design <节点JSON>` `--html <产物HTML>` `--cdp <CDP_ENDPOINT>` | 零时长 / linear 缓动 / 动布局属性 / 无限循环 / 无视觉变化 |
